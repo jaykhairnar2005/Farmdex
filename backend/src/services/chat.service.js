@@ -405,3 +405,125 @@ export async function markConversationAsReadService(currentUserId, conversationI
 
   return { success: true, message: 'Conversation marked as read' };
 }
+
+/**
+ * Get discoverable trade contacts & active users the current user can message.
+ * Prioritizes partners from existing orders/offers, plus active farmers and buyers.
+ */
+export async function getChatContactsService(currentUserId, { search = '' } = {}) {
+  const currentUser = await prisma.user.findUnique({
+    where: { id: currentUserId },
+    select: { id: true, role: true },
+  });
+
+  if (!currentUser) {
+    throw new AppError('User not found', 404);
+  }
+
+  const trimmed = search.trim();
+  const whereClause = {
+    id: { not: currentUserId },
+    isActive: true,
+    ...(trimmed
+      ? {
+          OR: [
+            { name: { contains: trimmed, mode: 'insensitive' } },
+            { farmerProfile: { farmName: { contains: trimmed, mode: 'insensitive' } } },
+            { farmerProfile: { district: { contains: trimmed, mode: 'insensitive' } } },
+            { farmerProfile: { state: { contains: trimmed, mode: 'insensitive' } } },
+            { buyerProfile: { businessName: { contains: trimmed, mode: 'insensitive' } } },
+            { buyerProfile: { district: { contains: trimmed, mode: 'insensitive' } } },
+          ],
+        }
+      : {}),
+  };
+
+  const [users, existingConvs, orders, offers] = await Promise.all([
+    prisma.user.findMany({
+      where: whereClause,
+      take: 50,
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        isVerified: true,
+        farmerProfile: { select: { farmName: true, district: true, state: true } },
+        buyerProfile: { select: { businessName: true, businessType: true, district: true, state: true } },
+      },
+    }),
+    prisma.conversation.findMany({
+      where: { participants: { some: { userId: currentUserId } } },
+      select: {
+        id: true,
+        participants: { select: { userId: true } },
+      },
+    }),
+    prisma.order.findMany({
+      where: { OR: [{ buyerId: currentUserId }, { farmerId: currentUserId }] },
+      select: { buyerId: true, farmerId: true },
+    }),
+    prisma.offer.findMany({
+      where: {
+        OR: [
+          { buyerId: currentUserId },
+          { listing: { farmerProfile: { userId: currentUserId } } },
+        ],
+      },
+      select: {
+        buyerId: true,
+        listing: { select: { farmerProfile: { select: { userId: true } } } },
+      },
+    }),
+  ]);
+
+  const convByUser = new Map();
+  for (const conv of existingConvs) {
+    const other = conv.participants.find((p) => p.userId !== currentUserId);
+    if (other) convByUser.set(other.userId, conv.id);
+  }
+
+  const orderPartnerIds = new Set();
+  for (const o of orders) {
+    orderPartnerIds.add(o.buyerId === currentUserId ? o.farmerId : o.buyerId);
+  }
+
+  const offerPartnerIds = new Set();
+  for (const off of offers) {
+    const farmerUserId = off.listing?.farmerProfile?.userId;
+    if (off.buyerId === currentUserId && farmerUserId) {
+      offerPartnerIds.add(farmerUserId);
+    } else if (farmerUserId === currentUserId) {
+      offerPartnerIds.add(off.buyerId);
+    }
+  }
+
+  const preferredRole = currentUser.role === 'FARMER' ? 'BUYER' : currentUser.role === 'BUYER' ? 'FARMER' : null;
+
+  const contacts = users.map((u) => {
+    const isOrderPartner = orderPartnerIds.has(u.id);
+    const isOfferPartner = offerPartnerIds.has(u.id);
+    const relation = isOrderPartner ? 'ORDER' : isOfferPartner ? 'OFFER' : 'DIRECTORY';
+    const existingConversationId = convByUser.get(u.id) || null;
+    return {
+      ...u,
+      relation,
+      existingConversationId,
+    };
+  });
+
+  // Sort: Order partners -> Offer partners -> Opposite role traders -> Everyone else
+  contacts.sort((a, b) => {
+    const score = (c) => {
+      let s = 0;
+      if (c.relation === 'ORDER') s += 100;
+      else if (c.relation === 'OFFER') s += 50;
+      if (preferredRole && c.role === preferredRole) s += 20;
+      if (c.isVerified) s += 5;
+      return s;
+    };
+    return score(b) - score(a);
+  });
+
+  return contacts;
+}

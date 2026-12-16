@@ -12,10 +12,11 @@ import {
 } from '../components/ui';
 import { fetchCategoriesApi, fetchCropListingsApi } from '../services/api';
 import { getCropImageUrl, handleImageFallback } from '../utils/cropImages';
-import { formatCurrency, formatNumber } from '../utils/formatters';
+import { formatCurrency, formatNumber, translateCategory } from '../utils/formatters';
 
 export default function Marketplace() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
   const [categories, setCategories] = useState([]);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -122,11 +123,11 @@ export default function Marketplace() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-lime-400 border border-brand-200/50 dark:border-brand-800">
-                <Sparkles className="w-3.5 h-3.5" /> Mandi Spot Exchange
+                <Sparkles className="w-3.5 h-3.5" /> {t('marketplace.spotExchange', 'Mandi Spot Exchange')}
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse" />
-                Live Trading
+                {t('marketplace.liveTrading', 'Live Trading')}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-heading">
@@ -139,17 +140,17 @@ export default function Marketplace() {
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="px-4 py-2 rounded-xl bg-surface border border-line shadow-card text-right">
-              <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">Total Harvests</span>
+              <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('marketplace.totalHarvests', 'Total Harvests')}</span>
               <span className="text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono">
-                {formatNumber(pagination.total)} Lots
+                {t('marketplace.lotsCount', { count: formatNumber(pagination.total, lng), defaultValue: `${formatNumber(pagination.total, lng)} Lots` })}
               </span>
             </div>
           </div>
         </div>
 
         {/* Search + controls container */}
-        <div className="bg-surface border border-line rounded-2xl p-4 sm:p-6 my-6 shadow-card space-y-4">
-          <form onSubmit={handleSearchSubmit} className="flex gap-2 sm:gap-3">
+        <div className="bg-surface border border-line rounded-2xl p-3.5 sm:p-6 my-6 shadow-card space-y-4">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-ink-subtle" />
               <input
@@ -157,7 +158,7 @@ export default function Marketplace() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('marketplace.searchPlaceholder', 'Search by crop, variety, or district...')}
-                className="w-full pl-10 pr-9 h-11 bg-surface-muted border border-line rounded-xl text-ink placeholder:text-ink-subtle text-sm focus:outline-none focus:border-brand-500 transition-colors"
+                className="w-full pl-10 pr-9 h-11 bg-surface-muted border border-line rounded-xl text-ink placeholder:text-ink-subtle text-base sm:text-sm focus:outline-none focus:border-brand-500 transition-colors"
               />
               {search && (
                 <button
@@ -170,37 +171,39 @@ export default function Marketplace() {
                 </button>
               )}
             </div>
-            <button
-              type="submit"
-              className="h-11 px-6 bg-brand-800 hover:bg-brand-900 text-white font-bold text-sm rounded-xl transition-all shadow-md active:scale-[0.98] shrink-0 cursor-pointer"
-            >
-              {t('common.search', 'Search')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowFilters(!showFilters)}
-              className={`h-11 px-4 border rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
-                showFilters || activeFilterCount > 0
-                  ? 'bg-brand-50 border-brand-300 text-brand-800 dark:bg-brand-900/40 dark:text-lime-400'
-                  : 'bg-surface border-line text-ink-muted hover:bg-surface-muted'
-              }`}
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span className="hidden sm:inline">{t('marketplace.filters', 'Filters')}</span>
-              {activeFilterCount > 0 && (
-                <span className="min-w-[20px] h-[20px] px-1.5 bg-brand-800 dark:bg-lime-500 text-white dark:text-brand-950 text-[11px] font-extrabold rounded-full flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                className="flex-1 sm:flex-none h-11 px-5 sm:px-6 bg-brand-800 hover:bg-brand-900 text-white font-bold text-sm rounded-xl transition-all shadow-md active:scale-[0.98] shrink-0 cursor-pointer text-center justify-center flex items-center"
+              >
+                {t('common.search', 'Search')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFilters(!showFilters)}
+                className={`flex-1 sm:flex-none h-11 px-4 border rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer ${
+                  showFilters || activeFilterCount > 0
+                    ? 'bg-brand-50 border-brand-300 text-brand-800 dark:bg-brand-900/40 dark:text-lime-400'
+                    : 'bg-surface border-line text-ink-muted hover:bg-surface-muted'
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span>{t('marketplace.filters', 'Filters')}</span>
+                {activeFilterCount > 0 && (
+                  <span className="min-w-[20px] h-[20px] px-1.5 bg-brand-800 dark:bg-lime-500 text-white dark:text-brand-950 text-[11px] font-extrabold rounded-full flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
           </form>
 
           {/* Category pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-2 px-2 sm:mx-0 sm:px-0">
             <FilterPills
               items={[
                 { id: '', label: t('category.all', 'All categories') },
-                ...categories.map((c) => ({ id: c.id, label: c.name })),
+                ...categories.map((c) => ({ id: c.id, label: translateCategory(c.name, t) })),
               ]}
               value={selectedCategory}
               onChange={handleCategorySelect}
@@ -209,42 +212,42 @@ export default function Marketplace() {
 
           {/* Expandable advanced filters */}
           {showFilters && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-4 border-t border-line fade-in">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 pt-4 border-t border-line fade-in">
               <FilterField label={t('modals.cropListing.category', 'Harvest Category')}>
                 <select
                   value={selectedCategory}
                   onChange={(e) => { setSelectedCategory(e.target.value); setPage(1); }}
-                  className="w-full h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-sm focus:outline-none focus:border-brand-500"
+                  className="w-full h-11 sm:h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-base sm:text-sm focus:outline-none focus:border-brand-500"
                 >
                   <option value="">{t('category.all', 'All categories')}</option>
                   {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>{translateCategory(c.name, t)}</option>
                   ))}
                 </select>
               </FilterField>
-              <FilterField label={`${t('common.price', 'Price')} Min (₹)`}>
+              <FilterField label={`${t('common.price', 'Price')} ${t('common.min', 'Min')} (₹)`}>
                 <input
                   type="number"
                   placeholder="0"
                   value={minPrice}
                   onChange={(e) => { setMinPrice(e.target.value); setPage(1); }}
-                  className="w-full h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-sm focus:outline-none focus:border-brand-500"
+                  className="w-full h-11 sm:h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-base sm:text-sm focus:outline-none focus:border-brand-500"
                 />
               </FilterField>
-              <FilterField label={`${t('common.price', 'Price')} Max (₹)`}>
+              <FilterField label={`${t('common.price', 'Price')} ${t('common.max', 'Max')} (₹)`}>
                 <input
                   type="number"
                   placeholder="10000"
                   value={maxPrice}
                   onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }}
-                  className="w-full h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-sm focus:outline-none focus:border-brand-500"
+                  className="w-full h-11 sm:h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-base sm:text-sm focus:outline-none focus:border-brand-500"
                 />
               </FilterField>
               <FilterField label={t('marketplace.sortBy', 'Sort order')}>
                 <select
                   value={sort}
                   onChange={(e) => { setSort(e.target.value); setPage(1); }}
-                  className="w-full h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-sm focus:outline-none focus:border-brand-500"
+                  className="w-full h-11 sm:h-10 px-3 bg-surface-muted border border-line rounded-xl text-ink text-base sm:text-sm focus:outline-none focus:border-brand-500"
                 >
                   <option value="latest">{t('marketplace.sortLatest', 'Latest Listings')}</option>
                   <option value="price_asc">{t('marketplace.sortPriceAsc', 'Price: Low to High')}</option>
@@ -252,7 +255,7 @@ export default function Marketplace() {
                   <option value="quantity_desc">{t('common.quantity', 'Quantity')}</option>
                 </select>
               </FilterField>
-              <div className="flex items-end gap-3">
+              <div className="flex items-end gap-3 pt-1">
                 <label className="flex items-center gap-2 cursor-pointer pb-2 text-sm text-ink select-none">
                   <input
                     type="checkbox"
@@ -291,7 +294,7 @@ export default function Marketplace() {
                 onClick={handleResetFilters}
                 className="text-brand-800 dark:text-lime-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
               >
-                <RotateCcw className="w-3 h-3" /> {t('common.resetFilters', 'Clear active filters')}
+                <RotateCcw className="w-3 h-3" /> {t('marketplace.clearFilters', 'Clear active filters')}
               </button>
             )}
           </div>
@@ -332,7 +335,7 @@ export default function Marketplace() {
                         alt={item.cropName}
                         loading="lazy"
                         onError={(e) => handleImageFallback(e, item.cropName, item.category?.name)}
-                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
 
@@ -344,7 +347,7 @@ export default function Marketplace() {
                           </Badge>
                         ) : (
                           <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-surface/90 text-brand-800 dark:text-lime-400 border border-line/60 backdrop-blur-md shadow-sm">
-                            {item.category?.name || 'Produce'}
+                            {translateCategory(item.category?.name, t) || t('myListings.table.crop', 'Produce')}
                           </span>
                         )}
                         {item.quality && (
@@ -371,7 +374,7 @@ export default function Marketplace() {
                           {item.cropName}
                         </h3>
                         <p className="text-xs text-ink-muted mt-1 line-clamp-2">
-                          {item.description || 'Direct farm harvest available for immediate negotiation and dispatch.'}
+                          {item.description || t('marketplace.defaultDesc', 'Direct farm harvest available for immediate negotiation and dispatch.')}
                         </p>
                       </div>
 
@@ -380,7 +383,7 @@ export default function Marketplace() {
                           <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('common.price', 'Price')}</span>
                           <div className="flex items-baseline gap-0.5 mt-0.5">
                             <span className="text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono">
-                              {formatCurrency(item.pricePerUnit)}
+                              {formatCurrency(item.pricePerUnit, lng)}
                             </span>
                             <span className="text-xs text-ink-subtle font-medium">/{item.unit}</span>
                           </div>
@@ -388,7 +391,7 @@ export default function Marketplace() {
                         <div className="text-right">
                           <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('marketplace.available', 'Available')}</span>
                           <span className="inline-block text-xs font-bold text-ink bg-surface-muted px-2 py-0.5 rounded-md border border-line mt-0.5">
-                            {formatNumber(item.quantity)} {item.unit}
+                            {formatNumber(item.quantity, lng)} {item.unit}
                           </span>
                         </div>
                       </div>
@@ -401,7 +404,7 @@ export default function Marketplace() {
                         <span className="truncate">{farmerUser?.name || farmer?.farmName || t('cropDetail.verifiedSeller', 'Verified Producer')}</span>
                       </span>
                       <span className="text-brand-800 dark:text-lime-400 font-bold group-hover:translate-x-1 transition-transform shrink-0 flex items-center gap-0.5">
-                        {t('common.view', 'Trade')} &rarr;
+                        {t('marketplace.tradeAction', 'Trade')} &rarr;
                       </span>
                     </div>
                   </Link>
@@ -420,7 +423,9 @@ export default function Marketplace() {
         )}
       </main>
 
-      <Footer />
+      <div className="pb-16 lg:pb-0">
+        <Footer />
+      </div>
     </div>
   );
 }

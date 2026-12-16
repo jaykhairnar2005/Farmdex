@@ -17,7 +17,8 @@ import { formatCurrency, formatNumber, formatDate } from '../../utils/formatters
 import { getCropImageUrl, handleImageFallback } from '../../utils/cropImages';
 
 export default function FarmerDashboard({ user }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
   const [loading, setLoading] = useState(true);
   const [listings, setListings] = useState([]);
   const [offers, setOffers] = useState([]);
@@ -76,22 +77,23 @@ export default function FarmerDashboard({ user }) {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/20 border border-lime-400/30 text-lime-300 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" />
-              Farmer Trade Station • Active Mandi Rates
+              {t('farmerDash.badge', 'Farmer Trade Station • Active Mandi Rates')}
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
               {t('home.welcomeBack', { name: user?.name?.split(' ')[0] || 'Farmer' })}
             </h1>
             <p className="text-brand-100/80 text-sm sm:text-base leading-relaxed">
-              Monitor your crop inventory, review wholesale trade offers, and track outgoing carrier consignments in real time.
+              {t('farmerDash.subtitle', 'Monitor your crop inventory, review wholesale trade offers, and track outgoing carrier consignments in real time.')}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
             <ButtonLink
               to="/my-listings"
               variant="lime"
               size="lg"
               icon={<Sprout className="w-5 h-5" />}
+              className="w-full sm:w-auto justify-center"
             >
               {t('myListings.listNew', 'List Harvest')}
             </ButtonLink>
@@ -100,7 +102,7 @@ export default function FarmerDashboard({ user }) {
               variant="secondary"
               size="lg"
               icon={<Tractor className="w-5 h-5 text-brand-700" />}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md"
+              className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md w-full sm:w-auto justify-center"
             >
               {t('nav.myFarms', 'My Farms')}
             </ButtonLink>
@@ -109,36 +111,36 @@ export default function FarmerDashboard({ user }) {
       </div>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         <StatCard
-          label="Total Realized Revenue"
-          value={formatCurrency(totalRevenue)}
+          label={t('farmerDash.totalRevenue', 'Total Realized Revenue')}
+          value={formatCurrency(totalRevenue, lng)}
           icon={<DollarSign className="text-emerald-700 dark:text-emerald-400" />}
           tone="brand"
-          trend={{ value: '+18.4% MoM', positive: true }}
-          hint="From verified escrow order settlements"
+          trend={{ value: t('farmerDash.momTrend', '+18.4% MoM'), positive: true }}
+          hint={t('farmerDash.revenueHint', 'From verified escrow order settlements')}
         />
         <StatCard
-          label="Active Crop Listings"
-          value={activeListings.length}
+          label={t('farmerDash.activeListings', 'Active Crop Listings')}
+          value={formatNumber(activeListings.length, lng)}
           icon={<Sprout className="text-lime-700 dark:text-lime-400" />}
           tone="lime"
-          trend={{ value: `${listings.length} Total`, positive: true }}
-          hint="Live on wholesale marketplace"
+          trend={{ value: t('farmerDash.totalBadge', { count: listings.length, defaultValue: `${listings.length} Total` }), positive: true }}
+          hint={t('farmerDash.listingsHint', 'Live on wholesale marketplace')}
         />
         <StatCard
-          label="Offers To Review"
-          value={pendingOffers.length}
+          label={t('farmerDash.offersToReview', 'Offers To Review')}
+          value={formatNumber(pendingOffers.length, lng)}
           icon={<Handshake className="text-amber-700 dark:text-amber-400" />}
           tone="warning"
-          hint="Actionable buyer price proposals"
+          hint={t('farmerDash.offersHint', 'Actionable buyer price proposals')}
         />
         <StatCard
-          label="Consignments in Transit"
-          value={inTransitOrders.length}
+          label={t('farmerDash.inTransit', 'Consignments in Transit')}
+          value={formatNumber(inTransitOrders.length, lng)}
           icon={<Truck className="text-blue-700 dark:text-blue-400" />}
           tone="info"
-          hint="Carrier dispatch active"
+          hint={t('farmerDash.inTransitHint', 'Carrier dispatch active')}
         />
       </div>
 
@@ -150,20 +152,20 @@ export default function FarmerDashboard({ user }) {
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-ink">Trade Volume & Revenue Performance</h2>
-              <p className="text-xs text-ink-muted">Historical trade settlements and realized consignment values</p>
+              <h2 className="text-base font-bold text-ink">{t('farmerDash.chartTitle', 'Trade Volume & Revenue Performance')}</h2>
+              <p className="text-xs text-ink-muted">{t('farmerDash.chartSubtitle', 'Historical trade settlements and realized consignment values')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-              ● Live Mandi Realization
+            <span className="text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              ● {t('farmerDash.liveMandiBadge', 'Live Mandi')}
             </span>
           </div>
         </CardHeader>
         <CardBody className="pt-2">
-          <div className="h-64 sm:h-72 w-full">
+          <div className="h-52 sm:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                 <defs>
                   <linearGradient id="farmRevenue" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#166534" stopOpacity={0.35} />
@@ -174,7 +176,7 @@ export default function FarmerDashboard({ user }) {
                 <XAxis dataKey="month" stroke="currentColor" className="text-xs text-ink-subtle" tickLine={false} />
                 <YAxis stroke="currentColor" className="text-xs text-ink-subtle" tickLine={false} tickFormatter={(val) => `₹${val / 1000}k`} />
                 <Tooltip
-                  formatter={(value) => [`₹${formatNumber(value)}`, 'Realized Revenue']}
+                  formatter={(value) => [`₹${formatNumber(value, lng)}`, t('farmerDash.revenueLabel', 'Realized Revenue')]}
                   contentStyle={{
                     backgroundColor: 'var(--color-surface)',
                     borderColor: 'var(--color-line)',
@@ -201,36 +203,36 @@ export default function FarmerDashboard({ user }) {
                 <Handshake className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-ink">Actionable Trade Offers</h2>
-                <p className="text-xs text-ink-muted">Wholesale buyers awaiting your confirmation</p>
+                <h2 className="text-base font-bold text-ink">{t('farmerDash.actionableOffers', 'Actionable Trade Offers')}</h2>
+                <p className="text-xs text-ink-muted">{t('farmerDash.actionableOffersSub', 'Wholesale buyers awaiting your confirmation')}</p>
               </div>
             </div>
             <Link to="/offers" className="text-xs font-semibold text-brand-800 dark:text-lime-400 hover:underline flex items-center gap-1">
-              View All ({offers.length}) <ChevronRight className="w-3.5 h-3.5" />
+              {t('common.viewAllCount', { count: offers.length, defaultValue: `View All (${offers.length})` })} <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </CardHeader>
           <CardBody className="divide-y divide-line p-0">
             {offers.length === 0 ? (
               <div className="p-8 text-center text-ink-muted text-sm space-y-2">
                 <Handshake className="w-8 h-8 mx-auto text-ink-subtle opacity-50" />
-                <p className="font-medium">No pending offers right now</p>
-                <p className="text-xs text-ink-subtle">When wholesale buyers place bids on your crops, they appear here.</p>
+                <p className="font-medium">{t('farmerDash.noPendingOffers', 'No pending offers right now')}</p>
+                <p className="text-xs text-ink-subtle">{t('farmerDash.noPendingOffersSub', 'When wholesale buyers place bids on your crops, they appear here.')}</p>
               </div>
             ) : (
               offers.slice(0, 4).map((offer) => (
                 <div key={offer.id} className="p-4.5 flex items-center justify-between gap-4 hover:bg-surface-muted/40 transition-colors">
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-ink truncate">{offer.listing?.cropName || 'Crop Harvest'}</span>
+                      <span className="font-semibold text-sm text-ink truncate">{offer.listing?.cropName || t('orders.produceBatch', 'Crop Harvest')}</span>
                       <StatusBadge type="offer" status={offer.status} size="sm" />
                     </div>
                     <div className="flex items-center gap-3 text-xs text-ink-muted">
-                      <span>Buyer: <strong className="text-ink font-medium">{offer.buyer?.name || 'Verified Buyer'}</strong></span>
+                      <span>{t('farmerDash.buyerLabel', 'Buyer:')} <strong className="text-ink font-medium">{offer.buyer?.name || t('farmerDash.wholesaleBuyer', 'Verified Buyer')}</strong></span>
                       <span>•</span>
-                      <span>Qty: <strong className="text-ink font-medium">{formatNumber(offer.quantity)} Qtl</strong></span>
+                      <span>{t('farmerDash.qtyLabel', 'Qty:')} <strong className="text-ink font-medium">{formatNumber(offer.quantity, lng)} {offer.listing?.unit || 'Qtl'}</strong></span>
                     </div>
                     <div className="text-xs font-bold text-brand-800 dark:text-lime-400">
-                      Offered: {formatCurrency(offer.offeredPrice)}/unit
+                      {t('farmerDash.offeredLabel', 'Offered:')} {formatCurrency(offer.offeredPrice, lng)}/{offer.listing?.unit || t('common.unit', 'unit')}
                     </div>
                   </div>
                   <div className="shrink-0 flex items-center gap-2">
@@ -238,7 +240,7 @@ export default function FarmerDashboard({ user }) {
                       to="/offers"
                       className="px-3 py-1.5 text-xs font-semibold bg-brand-800 hover:bg-brand-900 text-white rounded-lg transition-colors shadow-xs"
                     >
-                      Review
+                      {t('farmerDash.reviewBtn', 'Review')}
                     </Link>
                   </div>
                 </div>
@@ -255,21 +257,21 @@ export default function FarmerDashboard({ user }) {
                 <Sprout className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-ink">My Crop Inventory</h2>
-                <p className="text-xs text-ink-muted">Available stock listed on wholesale exchange</p>
+                <h2 className="text-base font-bold text-ink">{t('farmerDash.inventoryTitle', 'My Crop Inventory')}</h2>
+                <p className="text-xs text-ink-muted">{t('farmerDash.inventorySub', 'Available stock listed on wholesale exchange')}</p>
               </div>
             </div>
             <Link to="/my-listings" className="text-xs font-semibold text-brand-800 dark:text-lime-400 hover:underline flex items-center gap-1">
-              Manage ({listings.length}) <ChevronRight className="w-3.5 h-3.5" />
+              {t('common.manageCount', { count: listings.length, defaultValue: `Manage (${listings.length})` })} <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </CardHeader>
           <CardBody className="divide-y divide-line p-0">
             {listings.length === 0 ? (
               <div className="p-8 text-center text-ink-muted text-sm space-y-2">
                 <Sprout className="w-8 h-8 mx-auto text-ink-subtle opacity-50" />
-                <p className="font-medium">No crops listed yet</p>
+                <p className="font-medium">{t('farmerDash.noCropsListed', 'No crops listed yet')}</p>
                 <Link to="/my-listings" className="inline-block mt-2 text-xs font-bold text-brand-800 hover:underline">
-                  + Add Your First Harvest
+                  {t('farmerDash.addFirstHarvest', '+ Add Your First Harvest')}
                 </Link>
               </div>
             ) : (
@@ -290,8 +292,8 @@ export default function FarmerDashboard({ user }) {
                         <StatusBadge type="listing" status={crop.status} size="sm" />
                       </div>
                       <div className="flex items-center justify-between text-xs text-ink-muted mt-1">
-                        <span>{formatNumber(crop.quantity)} {crop.unit} available</span>
-                        <span className="font-bold text-brand-800 dark:text-lime-400">{formatCurrency(crop.pricePerUnit)}/{crop.unit}</span>
+                        <span>{formatNumber(crop.quantity, lng)} {crop.unit} {t('common.available', 'available')}</span>
+                        <span className="font-bold text-brand-800 dark:text-lime-400">{formatCurrency(crop.pricePerUnit, lng)}/{crop.unit}</span>
                       </div>
                     </div>
                   </div>
@@ -310,63 +312,97 @@ export default function FarmerDashboard({ user }) {
               <Package className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-ink">Recent Consignment Orders</h2>
-              <p className="text-xs text-ink-muted">Confirmed purchase orders and carrier dispatch milestones</p>
+              <h2 className="text-base font-bold text-ink">{t('farmerDash.recentOrdersTitle', 'Recent Consignment Orders')}</h2>
+              <p className="text-xs text-ink-muted">{t('farmerDash.recentOrdersSub', 'Confirmed purchase orders and carrier dispatch milestones')}</p>
             </div>
           </div>
           <Link to="/orders" className="text-xs font-semibold text-brand-800 dark:text-lime-400 hover:underline flex items-center gap-1">
-            View All Orders ({orders.length}) <ChevronRight className="w-3.5 h-3.5" />
+            {t('farmerDash.viewAllOrders', { count: orders.length, defaultValue: `View All Orders (${orders.length})` })} <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </CardHeader>
-        <CardBody className="p-0 overflow-x-auto">
+        <CardBody className="p-0">
           {orders.length === 0 ? (
             <div className="p-8 text-center text-ink-muted text-sm space-y-1">
               <Package className="w-8 h-8 mx-auto text-ink-subtle opacity-50" />
-              <p className="font-medium">No orders received yet</p>
-              <p className="text-xs text-ink-subtle">When an accepted trade offer is checked out by a buyer, your order manifests here.</p>
+              <p className="font-medium">{t('farmerDash.noOrdersYet', 'No orders received yet')}</p>
+              <p className="text-xs text-ink-subtle">{t('farmerDash.noOrdersSub', 'When an accepted trade offer is checked out by a buyer, your order manifests here.')}</p>
             </div>
           ) : (
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-surface-muted/60 text-ink-muted border-b border-line text-[11px] uppercase tracking-wider">
-                <tr>
-                  <th className="px-5 py-3 font-semibold">Order ID</th>
-                  <th className="px-5 py-3 font-semibold">Buyer</th>
-                  <th className="px-5 py-3 font-semibold">Total Settlement</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold">Date</th>
-                  <th className="px-5 py-3 font-semibold text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
+            <>
+              {/* Mobile Card Stack (< md) */}
+              <div className="divide-y divide-line block md:hidden">
                 {orders.slice(0, 5).map((order) => (
-                  <tr key={order.id} className="hover:bg-surface-muted/30 transition-colors">
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-brand-800 dark:text-brand-300">
-                      #{order.id.slice(-6).toUpperCase()}
-                    </td>
-                    <td className="px-5 py-3.5 font-medium text-ink">
-                      {order.buyer?.name || 'Wholesale Buyer'}
-                    </td>
-                    <td className="px-5 py-3.5 font-bold text-ink">
-                      {formatCurrency(order.totalAmount)}
-                    </td>
-                    <td className="px-5 py-3.5">
+                  <div key={order.id} className="p-4 space-y-2.5 hover:bg-surface-muted/30 transition-colors">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-brand-800 dark:text-lime-400 bg-brand-50 dark:bg-brand-900/40 px-2 py-0.5 rounded border border-brand-200/50">
+                        #{order.id.slice(-6).toUpperCase()}
+                      </span>
                       <StatusBadge type="order" status={order.status} size="sm" />
-                    </td>
-                    <td className="px-5 py-3.5 text-ink-subtle text-xs">
-                      {formatDate(order.createdAt)}
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-ink font-semibold">{order.buyer?.name || t('farmerDash.wholesaleBuyer', 'Wholesale Buyer')}</span>
+                      <span className="font-mono font-extrabold text-brand-800 dark:text-lime-400 text-sm">
+                        {formatCurrency(order.totalAmount, lng)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1 border-t border-line/50 text-[11px]">
+                      <span className="text-ink-subtle">{formatDate(order.createdAt, lng)}</span>
                       <Link
                         to="/orders"
-                        className="text-xs font-semibold text-brand-800 hover:text-brand-900 dark:text-lime-400 hover:underline"
+                        className="font-bold text-brand-800 dark:text-lime-400 hover:underline flex items-center gap-0.5"
                       >
-                        Track Dispatch →
+                        {t('farmerDash.trackDispatch', 'Track Dispatch →')}
                       </Link>
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+
+              {/* Desktop Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-surface-muted/60 text-ink-muted border-b border-line text-[11px] uppercase tracking-wider">
+                    <tr>
+                      <th className="px-5 py-3 font-semibold">{t('farmerDash.colOrderId', 'Order ID')}</th>
+                      <th className="px-5 py-3 font-semibold">{t('farmerDash.colBuyer', 'Buyer')}</th>
+                      <th className="px-5 py-3 font-semibold">{t('farmerDash.colSettlement', 'Total Settlement')}</th>
+                      <th className="px-5 py-3 font-semibold">{t('farmerDash.colStatus', 'Status')}</th>
+                      <th className="px-5 py-3 font-semibold">{t('farmerDash.colDate', 'Date')}</th>
+                      <th className="px-5 py-3 font-semibold text-right">{t('farmerDash.colAction', 'Action')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {orders.slice(0, 5).map((order) => (
+                      <tr key={order.id} className="hover:bg-surface-muted/30 transition-colors">
+                        <td className="px-5 py-3.5 font-mono text-xs font-semibold text-brand-800 dark:text-brand-300">
+                          #{order.id.slice(-6).toUpperCase()}
+                        </td>
+                        <td className="px-5 py-3.5 font-medium text-ink">
+                          {order.buyer?.name || t('farmerDash.wholesaleBuyer', 'Wholesale Buyer')}
+                        </td>
+                        <td className="px-5 py-3.5 font-bold text-ink">
+                          {formatCurrency(order.totalAmount, lng)}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <StatusBadge type="order" status={order.status} size="sm" />
+                        </td>
+                        <td className="px-5 py-3.5 text-ink-subtle text-xs">
+                          {formatDate(order.createdAt, lng)}
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <Link
+                            to="/orders"
+                            className="text-xs font-semibold text-brand-800 hover:text-brand-900 dark:text-lime-400 hover:underline"
+                          >
+                            {t('farmerDash.trackDispatch', 'Track Dispatch →')}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </CardBody>
       </Card>

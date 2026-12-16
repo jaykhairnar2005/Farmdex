@@ -4,8 +4,22 @@ import {
   getConversationMessagesService,
   sendMessageService,
   markConversationAsReadService,
+  getChatContactsService,
 } from '../services/chat.service.js';
 import { startConversationSchema, sendMessageSchema } from '../validators/chat.validator.js';
+
+export async function getChatContactsController(req, res, next) {
+  try {
+    const search = typeof req.query.search === 'string' ? req.query.search : '';
+    const contacts = await getChatContactsService(req.user.id, { search });
+    return res.status(200).json({
+      success: true,
+      data: contacts,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function getOrCreateConversationController(req, res, next) {
   try {

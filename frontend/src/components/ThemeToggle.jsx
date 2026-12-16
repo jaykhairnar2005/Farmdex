@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../hooks/useTheme';
 
 /**
@@ -10,13 +11,14 @@ import { useTheme } from '../hooks/useTheme';
  */
 export default function ThemeToggle({ className = '', size = 'md' }) {
   const { isDark, toggleTheme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? t('common.switchToLight', 'Switch to light mode') : t('common.switchToDark', 'Switch to dark mode')}
+      title={isDark ? t('common.switchToLight', 'Switch to light mode') : t('common.switchToDark', 'Switch to dark mode')}
       aria-pressed={isDark}
       className={[
         'relative inline-flex items-center justify-center rounded-lg border transition-all duration-200 cursor-pointer select-none',
@@ -66,6 +68,7 @@ export default function ThemeToggle({ className = '', size = 'md' }) {
  */
 export function MobileThemeToggle({ className = '' }) {
   const { isDark, toggleTheme } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <div
@@ -86,9 +89,9 @@ export function MobileThemeToggle({ className = '' }) {
           {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
         </div>
         <div className="flex flex-col text-left">
-          <span className="text-sm font-medium text-ink">Appearance</span>
+          <span className="text-sm font-medium text-ink">{t('common.appearance', 'Appearance')}</span>
           <span className="text-[11px] text-ink-subtle">
-            {isDark ? 'Dark mode enabled' : 'Light mode enabled'}
+            {isDark ? t('common.darkModeEnabled', 'Dark mode enabled') : t('common.lightModeEnabled', 'Light mode enabled')}
           </span>
         </div>
       </div>

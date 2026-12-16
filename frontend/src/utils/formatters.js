@@ -94,3 +94,19 @@ export function formatRelativeTime(dateInput, t) {
   if (diffHours < 24) return `${diffHours}${t ? t('common.hourShort', 'h ago') : 'h ago'}`;
   return `${diffDays}${t ? t('common.dayShort', 'd ago') : 'd ago'}`;
 }
+
+const CATEGORY_KEY_MAP = {
+  'fruits & vegetables': 'category.fruitsVegetables',
+  'grains & cereals': 'category.grainsCereals',
+  'pulses & lentils': 'category.pulsesLentils',
+  'oilseeds': 'category.oilseeds',
+  'cash crops & fiber': 'category.cashCropsFiber',
+  'medicinal & herbal': 'category.medicinalHerbal',
+  'spices & condiments': 'category.spicesCondiments',
+};
+
+export function translateCategory(name, t) {
+  if (!name || !t) return name || '';
+  const key = CATEGORY_KEY_MAP[String(name).trim().toLowerCase()];
+  return key ? t(key, name) : name;
+}

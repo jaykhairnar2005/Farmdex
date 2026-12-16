@@ -7,15 +7,16 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { Button, ButtonLink, Badge, Card, EmptyState, PageSpinner, InlineAlert } from '../components/ui';
+import { Button, ButtonLink, Badge, StatusBadge, Card, EmptyState, PageSpinner, InlineAlert } from '../components/ui';
 import MakeOfferModal from '../components/MakeOfferModal';
 import { useAuth } from '../hooks/useAuth';
 import { fetchCropListingByIdApi, fetchListingOffersApi, startConversationApi } from '../services/api';
 import { getCropImageUrl, handleImageFallback } from '../utils/cropImages';
-import { formatCurrency, formatNumber, formatDate } from '../utils/formatters';
+import { formatCurrency, formatNumber, formatDate, translateCategory } from '../utils/formatters';
 
 export default function CropDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -116,14 +117,14 @@ export default function CropDetail() {
     <div className="min-h-screen bg-canvas flex flex-col">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1 fade-in">
+      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1 pb-32 lg:pb-8 fade-in">
         {/* Breadcrumb & Lot Bar */}
         <nav aria-label="Breadcrumb" className="flex items-center justify-between">
           <Link to="/marketplace" className="text-xs sm:text-sm text-ink-muted hover:text-brand-800 dark:hover:text-lime-400 flex items-center gap-1.5 transition-colors font-semibold">
             <ArrowLeft className="w-4 h-4" /> {t('cropDetail.back', 'Back to Marketplace')}
           </Link>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-ink-subtle font-mono">Lot #{listing.id.slice(0, 8)}</span>
+            <span className="hidden sm:inline text-xs text-ink-subtle font-mono">{t('cropDetail.lotLabel', { id: listing.id.slice(0, 8), defaultValue: `Lot #${listing.id.slice(0, 8)}` })}</span>
             {isOwner && (
               <Link to="/my-listings" className="text-xs sm:text-sm text-brand-800 dark:text-lime-400 font-bold flex items-center gap-1.5 hover:underline">
                 <Edit className="w-3.5 h-3.5" /> {t('cropDetail.editListing', 'Edit Produce Batch')}
@@ -153,7 +154,7 @@ export default function CropDetail() {
                   </Badge>
                 )}
                 <Badge colour="brand">
-                  {listing.category?.name || 'Agri Commodity'}
+                  {translateCategory(listing.category?.name, t) || t('myListings.table.crop', 'Agri Commodity')}
                 </Badge>
               </div>
 
@@ -199,10 +200,10 @@ export default function CropDetail() {
             <div>
               <div className="flex items-center gap-2 mb-2.5 flex-wrap">
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-lime-400 border border-brand-200/50">
-                  <ShieldCheck className="w-3.5 h-3.5 text-success" /> Verified Farm Source
+                  <ShieldCheck className="w-3.5 h-3.5 text-success" /> {t('cropDetail.verifiedFarmSource', 'Verified Farm Source')}
                 </span>
                 <span className="text-xs text-ink-subtle">•</span>
-                <span className="text-xs text-ink-muted">Listed {listing.createdAt ? formatDate(listing.createdAt) : 'Recently'}</span>
+                <span className="text-xs text-ink-muted">{t('cropDetail.listedOn', { date: listing.createdAt ? formatDate(listing.createdAt, lng) : t('cropDetail.recently', 'Recently') })}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-heading">{listing.cropName}</h1>
             </div>
@@ -211,10 +212,10 @@ export default function CropDetail() {
             <Card className="p-6 space-y-4 rounded-2xl border border-line shadow-card">
               <div className="flex items-end justify-between">
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-ink-subtle font-semibold block">{t('common.price', 'Base Mandi Price')}</span>
+                  <span className="text-xs uppercase tracking-wider text-ink-subtle font-semibold block">{t('landing.baseMandiRate', 'Base Mandi Price')}</span>
                   <div className="flex items-baseline gap-1 mt-1">
                     <span className="text-3xl sm:text-4xl font-extrabold text-brand-800 dark:text-lime-400 font-mono">
-                      {formatCurrency(listing.pricePerUnit)}
+                      {formatCurrency(listing.pricePerUnit, lng)}
                     </span>
                     <span className="text-sm font-semibold text-ink-subtle">/ {listing.unit}</span>
                   </div>
@@ -222,7 +223,7 @@ export default function CropDetail() {
                 <div className="text-right">
                   <span className="text-xs uppercase tracking-wider text-ink-subtle font-semibold block">{t('marketplace.available', 'Available Stock')}</span>
                   <span className="inline-block text-base font-extrabold text-ink bg-surface-muted px-3 py-1 rounded-xl border border-line mt-1 font-mono">
-                    {formatNumber(listing.quantity)} {listing.unit}
+                    {formatNumber(listing.quantity, lng)} {listing.unit}
                   </span>
                 </div>
               </div>
@@ -231,14 +232,14 @@ export default function CropDetail() {
                 <div>
                   <span className="text-ink-subtle font-medium">{t('cropDetail.harvestDate', 'Harvest date')}</span>
                   <p className="text-ink font-bold mt-0.5">
-                    {listing.harvestDate ? formatDate(listing.harvestDate) : t('common.justNow', 'Recent Harvest')}
+                    {listing.harvestDate ? formatDate(listing.harvestDate, lng) : t('common.justNow', 'Recent Harvest')}
                   </p>
                 </div>
                 <div>
-                  <span className="text-ink-subtle font-medium">{t('common.status', 'Trading Status')}</span>
+                  <span className="text-ink-subtle font-medium">{t('cropDetail.tradingStatus', 'Trading Status')}</span>
                   <p className="text-brand-800 dark:text-lime-400 font-extrabold uppercase mt-0.5 flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-lime-500 animate-pulse" />
-                    {listing.status}
+                    {t(`status.${listing.status?.toLowerCase()}`, listing.status)}
                   </p>
                 </div>
               </div>
@@ -259,7 +260,7 @@ export default function CropDetail() {
                   <Tractor className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold">Origin Farm Holding</div>
+                  <div className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold">{t('cropDetail.originFarmHolding', 'Origin Farm Holding')}</div>
                   <h4 className="text-sm font-bold text-ink truncate font-heading">{listing.farm.name}</h4>
                   <p className="text-xs text-ink-muted truncate mt-0.5">
                     {[listing.farm.address, listing.farm.district, listing.farm.state, listing.farm.pincode].filter(Boolean).join(', ')}
@@ -310,16 +311,25 @@ export default function CropDetail() {
                         <div className="p-4 rounded-xl bg-warning-soft border border-warning-edge space-y-2.5">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-warning font-bold flex items-center gap-1.5">
-                              <Handshake className="w-4 h-4" /> Active Negotiation In Progress
+                              <Handshake className="w-4 h-4" /> {t('cropDetail.activeNegotiation', 'Active Negotiation In Progress')}
                             </span>
-                            <Badge colour="warning">{activeOffer.status}</Badge>
+                            <StatusBadge type="offer" status={activeOffer.status} size="sm" />
                           </div>
                           <p className="text-xs sm:text-sm text-warning/90">
-                            Current offered rate: <strong className="font-mono">{formatCurrency(activeOffer.offeredPrice)}/{listing.unit}</strong> for {formatNumber(activeOffer.quantity)} {listing.unit}
+                            {t('cropDetail.currentOfferedRate', 'Current offered rate:')} <strong className="font-mono">{formatCurrency(activeOffer.offeredPrice, lng)}/{listing.unit}</strong> ({formatNumber(activeOffer.quantity, lng)} {listing.unit})
                           </p>
-                          <ButtonLink to="/offers" variant="secondary" className="w-full justify-center">
-                            {t('offers.card.counterOffer', 'View Negotiation Desk')}
-                          </ButtonLink>
+                          <div className="flex gap-2">
+                            <ButtonLink to="/offers" variant="secondary" className="flex-1 justify-center">
+                              {t('cropDetail.viewNegotiationDesk', 'View Negotiation Desk')}
+                            </ButtonLink>
+                            <Button
+                              variant="secondary"
+                              icon={<MessageSquare className="w-4 h-4 text-brand-800 dark:text-lime-400" />}
+                              onClick={handleMessageFarmer}
+                              loading={startingChat}
+                              title={t('cropDetail.messageFarmer', 'Message Farmer')}
+                            />
+                          </div>
                         </div>
                       );
                     }
@@ -329,15 +339,24 @@ export default function CropDetail() {
                         <div className="p-4 rounded-xl bg-success-soft border border-success-edge space-y-2.5">
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-success font-bold flex items-center gap-1.5">
-                              <CheckCircle2 className="w-4 h-4" /> Offer Accepted by Farmer!
+                              <CheckCircle2 className="w-4 h-4" /> {t('cropDetail.offerAccepted', 'Offer Accepted by Farmer!')}
                             </span>
                             <span className="font-extrabold text-success font-mono">
-                              {formatCurrency(acceptedOffer.offeredPrice)}/{listing.unit}
+                              {formatCurrency(acceptedOffer.offeredPrice, lng)}/{listing.unit}
                             </span>
                           </div>
-                          <ButtonLink to="/offers" className="w-full justify-center bg-brand-800 text-white font-bold">
-                            {t('offers.card.actions.checkout', 'Proceed to Settlement & Waybill')}
-                          </ButtonLink>
+                          <div className="flex gap-2">
+                            <ButtonLink to="/offers" className="flex-1 justify-center bg-brand-800 text-white font-bold">
+                              {t('offers.card.actions.checkout', 'Proceed to Settlement & Pay')}
+                            </ButtonLink>
+                            <Button
+                              variant="secondary"
+                              icon={<MessageSquare className="w-4 h-4 text-brand-800 dark:text-lime-400" />}
+                              onClick={handleMessageFarmer}
+                              loading={startingChat}
+                              title={t('cropDetail.messageFarmer', 'Message Farmer')}
+                            />
+                          </div>
                         </div>
                       );
                     }
@@ -371,10 +390,10 @@ export default function CropDetail() {
         {/* Bottom info section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6 border-t border-line">
           <InfoCard icon={Package} title={t('cropDetail.cropDetailsTitle', 'Produce specifications')}>
-            <Row label={t('common.filter', 'Category')} value={listing.category?.name} />
-            <Row label={t('cropDetail.qualityStandard', 'Quality Grade')} value={listing.quality || 'Standard'} />
+            <Row label={t('common.filter', 'Category')} value={translateCategory(listing.category?.name, t)} />
+            <Row label={t('cropDetail.qualityStandard', 'Quality Grade')} value={listing.quality || t('cropDetail.standardGrade', 'Standard')} />
             <Row label={t('modals.cropListing.isOrganic', 'Certified Organic')} value={listing.isOrganic ? t('common.yes', 'Yes') : t('common.no', 'No')} />
-            <Row label={t('marketplace.available', 'Available stock')} value={`${formatNumber(listing.quantity)} ${listing.unit}`} last />
+            <Row label={t('marketplace.available', 'Available stock')} value={`${formatNumber(listing.quantity, lng)} ${listing.unit}`} last />
           </InfoCard>
 
           <InfoCard icon={Handshake} title={t('footer.howItWorks', 'How trade works')}>
@@ -392,7 +411,51 @@ export default function CropDetail() {
         </div>
       </main>
 
-      <Footer />
+      {/* Mobile Sticky Trade Bar */}
+      {!isOwner && (
+        <div className="lg:hidden fixed bottom-[54px] inset-x-0 z-30 bg-surface/95 dark:bg-surface/95 backdrop-blur-md border-t border-line px-4 py-2.5 shadow-lg flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[10px] uppercase font-semibold text-ink-subtle block">{t('cropDetail.mandiRateLabel', 'Mandi Rate')}</span>
+            <div className="text-base font-extrabold text-brand-800 dark:text-lime-400 font-mono truncate">
+              {formatCurrency(listing.pricePerUnit, lng)}
+              <span className="text-xs font-normal text-ink-subtle">/{listing.unit}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {user?.role === 'BUYER' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOfferModalOpen(true)}
+                  className="h-10 px-4 bg-lime-500 hover:bg-lime-400 text-brand-950 font-bold text-xs rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Handshake className="w-3.5 h-3.5" />
+                  <span>{t('cropDetail.makeOffer', 'Make Offer')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleMessageFarmer}
+                  className="h-10 px-3 bg-surface-muted hover:bg-surface-sunken text-ink border border-line rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                  title={t('cropDetail.messageFarmer', 'Message Farmer')}
+                >
+                  <MessageSquare className="w-4 h-4 text-brand-800 dark:text-lime-400" />
+                </button>
+              </>
+            ) : !user ? (
+              <Link
+                to="/login"
+                className="h-10 px-4 bg-brand-800 hover:bg-brand-900 text-white font-bold text-xs rounded-xl flex items-center justify-center shadow-sm"
+              >
+                {t('cropDetail.signInToTrade', 'Sign In to Trade')}
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      <div className="pb-16 lg:pb-0">
+        <Footer />
+      </div>
 
       <MakeOfferModal
         isOpen={offerModalOpen}
@@ -412,7 +475,7 @@ function InfoCard({ icon: Icon, title, children }) {
   return (
     <Card className="p-5 space-y-3">
       <div className="flex items-center gap-2.5 text-ink font-semibold text-sm">
-        <span className="w-8 h-8 rounded-lg bg-brand-50 text-brand-800 flex items-center justify-center">
+        <span className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-800 dark:text-lime-400 border border-brand-200/50 dark:border-brand-800 flex items-center justify-center">
           <Icon className="w-4 h-4" />
         </span>
         {title}
@@ -434,7 +497,7 @@ function Row({ label, value, last }) {
 function Step({ n, text, last }) {
   return (
     <div className={`flex items-start gap-2.5 py-1.5 ${last ? '' : 'border-b border-line/60'}`}>
-      <span className="w-5 h-5 rounded-full bg-brand-50 text-brand-800 font-semibold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+      <span className="w-5 h-5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-800 dark:text-lime-400 border border-brand-200/50 dark:border-brand-800 font-semibold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
         {n}
       </span>
       <span className="text-xs text-ink-muted leading-relaxed">{text}</span>

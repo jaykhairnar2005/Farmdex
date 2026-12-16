@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Handshake, Sprout, Check, RefreshCw, Clock, Eye, MapPin, MessageSquare,
@@ -17,14 +17,16 @@ import RazorpayModal from '../components/RazorpayModal';
 import { useAuth } from '../hooks/useAuth';
 import {
   fetchMyOffersApi, fetchFarmerOffersApi,
-  acceptOfferApi, rejectOfferApi, cancelOfferApi,
+  acceptOfferApi, rejectOfferApi, cancelOfferApi, startConversationApi,
 } from '../services/api';
 import { getCropImageUrl, handleImageFallback } from '../utils/cropImages';
-import { formatCurrency, formatNumber, formatDate, formatDateTime } from '../utils/formatters';
+import { formatCurrency, formatNumber, formatDate, formatDateTime, translateCategory } from '../utils/formatters';
 
 export default function OffersDashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lng = i18n.language;
   const { user } = useAuth();
+  const navigate = useNavigate();
   const isFarmer = user?.role === 'FARMER';
 
   const [offers, setOffers] = useState([]);
@@ -108,6 +110,26 @@ export default function OffersDashboard() {
     }
   };
 
+  const handleMessagePartner = async (offer) => {
+    const partnerId = isFarmer
+      ? (offer.buyer?.id || offer.buyerId)
+      : (offer.listing?.farmerProfile?.user?.id || offer.listing?.farmerProfile?.userId);
+    if (!partnerId) {
+      navigate('/messages');
+      return;
+    }
+    try {
+      const res = await startConversationApi(partnerId);
+      if (res.success && res.data) {
+        navigate('/messages', { state: { conversationId: res.data.id } });
+      } else {
+        navigate('/messages');
+      }
+    } catch {
+      navigate('/messages');
+    }
+  };
+
   const pending   = offers.filter((o) => o.status === 'PENDING').length;
   const countered = offers.filter((o) => o.status === 'COUNTERED').length;
   const accepted  = offers.filter((o) => o.status === 'ACCEPTED').length;
@@ -132,11 +154,11 @@ export default function OffersDashboard() {
         />
 
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <StatCard label={t('offers.tabs.all', 'Total Offers')} value={offers.length} icon={<Handshake />} />
-          <StatCard label={t('offers.tabs.pending', 'Pending Offers')} value={pending} icon={<Clock />} tone="warning" />
-          <StatCard label={t('offers.tabs.countered', 'Counter Proposals')} value={countered} icon={<RefreshCw />} tone="lime" />
-          <StatCard label={t('offers.tabs.accepted', 'Agreed Deals')} value={accepted} icon={<Check />} tone="success" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <StatCard label={t('offers.totalOffers', 'Total Offers')} value={formatNumber(offers.length, lng)} icon={<Handshake />} />
+          <StatCard label={t('offers.pendingOffers', 'Pending Offers')} value={formatNumber(pending, lng)} icon={<Clock />} tone="warning" />
+          <StatCard label={t('offers.counterProposals', 'Counter Proposals')} value={formatNumber(countered, lng)} icon={<RefreshCw />} tone="lime" />
+          <StatCard label={t('offers.agreedDeals', 'Agreed Deals')} value={formatNumber(accepted, lng)} icon={<Check />} tone="success" />
         </div>
 
         {alert.text && (
@@ -169,7 +191,7 @@ export default function OffersDashboard() {
             title={t('offers.empty', 'No trade offers found')}
             message={
               statusFilter
-                ? `No offers match status "${statusFilter}".`
+                ? t('offers.matchingStatusEmpty', { status: t(`status.${statusFilter.toLowerCase()}`, statusFilter) })
                 : t('offers.emptyDesc', 'Offers submitted or received for produce will appear here.')
             }
             action={{ label: t('home.browseMarketplace', 'Go to marketplace'), to: '/marketplace' }}
@@ -206,7 +228,7 @@ export default function OffersDashboard() {
                           <Eye className="w-3.5 h-3.5 text-ink-subtle" />
                         </Link>
                         <div className="flex items-center gap-2 text-xs text-ink-muted mt-0.5">
-                          <span className="font-medium">{listing?.category?.name || 'Produce'}</span>
+                          <span className="font-medium">{translateCategory(listing?.category?.name, t) || t('myListings.table.crop', 'Produce')}</span>
                           {listing?.location && (
                             <>
                               <span className="text-ink-subtle">·</span>
@@ -226,32 +248,32 @@ export default function OffersDashboard() {
                     <div>
                       <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('offers.card.offeredRate', 'Offered Rate')}</span>
                       <div className="text-base sm:text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono mt-0.5">
-                        {formatCurrency(offer.offeredPrice)}
+                        {formatCurrency(offer.offeredPrice, lng)}
                         <span className="text-xs text-ink-subtle font-medium"> / {listing?.unit}</span>
                       </div>
                       {askingPrice > 0 && (
                         <span className={`text-[11px] font-bold flex items-center gap-0.5 mt-0.5 ${diffPct < 0 ? 'text-warning' : 'text-success'}`}>
                           {diffPct < 0 ? <TrendingDown className="w-3 h-3" /> : <TrendingUp className="w-3 h-3" />}
-                          {diffPct > 0 ? `+${diffPct.toFixed(1)}%` : `${diffPct.toFixed(1)}%`} vs Ask
+                          {diffPct > 0 ? `+${diffPct.toFixed(1)}%` : `${diffPct.toFixed(1)}%`} {t('offers.vsAsk', 'vs Ask')}
                         </span>
                       )}
                     </div>
                     <div>
                       <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('offers.card.quantity', 'Quantity')}</span>
                       <div className="text-base sm:text-lg font-bold text-ink mt-0.5">
-                        {formatNumber(offer.quantity)} {listing?.unit}
+                        {formatNumber(offer.quantity, lng)} {listing?.unit}
                       </div>
                     </div>
                     <div>
                       <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('offers.card.totalValue', 'Estimated Total')}</span>
                       <div className="text-base sm:text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono mt-0.5">
-                        {formatCurrency(totalVal)}
+                        {formatCurrency(totalVal, lng)}
                       </div>
                     </div>
                     <div>
                       <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{isFarmer ? t('offers.card.buyer', 'Buyer') : t('offers.card.farmer', 'Farmer')}</span>
                       <div className="font-bold text-ink truncate mt-0.5">
-                        {isFarmer ? offer.buyer?.name || 'Buyer' : listing?.farmerProfile?.user?.name || 'Producer'}
+                        {isFarmer ? offer.buyer?.name || t('offers.card.buyer', 'Buyer') : listing?.farmerProfile?.user?.name || t('cropDetail.verifiedSeller', 'Producer')}
                       </div>
                       <span className="text-[11px] text-ink-muted truncate block">
                         {isFarmer ? offer.buyer?.phone || offer.buyer?.email : listing?.farmerProfile?.district || ''}
@@ -278,20 +300,20 @@ export default function OffersDashboard() {
                   )}
 
                   {/* Action bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-line">
                     <span className="text-[11px] text-ink-subtle font-medium">
                       {formatDateTime(offer.createdAt)}
                     </span>
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                       {isFarmer && offer.status === 'PENDING' && (
                         <>
-                          <Button size="sm" variant="ghost" onClick={() => handleReject(offer.id)} loading={busy}>
+                          <Button size="sm" variant="ghost" onClick={() => handleReject(offer.id)} loading={busy} className="flex-1 sm:flex-none justify-center">
                             {t('offers.card.actions.decline', 'Decline')}
                           </Button>
-                          <Button size="sm" variant="secondary" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => setActiveModalOffer(offer)} loading={busy}>
+                          <Button size="sm" variant="secondary" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => setActiveModalOffer(offer)} loading={busy} className="flex-1 sm:flex-none justify-center">
                             {t('offers.card.actions.counter', 'Counter Offer')}
                           </Button>
-                          <Button size="sm" variant="lime" icon={<Check className="w-3.5 h-3.5" />} onClick={() => handleAccept(offer.id)} loading={busy}>
+                          <Button size="sm" variant="lime" icon={<Check className="w-3.5 h-3.5" />} onClick={() => handleAccept(offer.id)} loading={busy} className="flex-1 sm:flex-none justify-center">
                             {t('offers.card.actions.accept', 'Accept Offer')}
                           </Button>
                         </>
@@ -299,20 +321,20 @@ export default function OffersDashboard() {
 
                       {!isFarmer && offer.status === 'COUNTERED' && (
                         <>
-                          <Button size="sm" variant="ghost" onClick={() => handleReject(offer.id)} loading={busy}>
+                          <Button size="sm" variant="ghost" onClick={() => handleReject(offer.id)} loading={busy} className="flex-1 sm:flex-none justify-center">
                             {t('offers.card.actions.decline', 'Decline')}
                           </Button>
-                          <Button size="sm" variant="secondary" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => setActiveModalOffer(offer)} loading={busy}>
+                          <Button size="sm" variant="secondary" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => setActiveModalOffer(offer)} loading={busy} className="flex-1 sm:flex-none justify-center">
                             {t('offers.card.actions.counter', 'Counter Offer')}
                           </Button>
-                          <Button size="sm" variant="lime" icon={<Check className="w-3.5 h-3.5" />} onClick={() => handleAccept(offer.id)} loading={busy}>
+                          <Button size="sm" variant="lime" icon={<Check className="w-3.5 h-3.5" />} onClick={() => handleAccept(offer.id)} loading={busy} className="flex-1 sm:flex-none justify-center">
                             {t('offers.card.actions.accept', 'Accept Offer')}
                           </Button>
                         </>
                       )}
 
                       {!isFarmer && offer.status === 'PENDING' && (
-                        <Button size="sm" variant="ghost" onClick={() => setCancelTarget(offer)} loading={busy}>
+                        <Button size="sm" variant="ghost" onClick={() => setCancelTarget(offer)} loading={busy} className="w-full sm:w-auto justify-center">
                           {t('offers.card.actions.cancel', 'Cancel Offer')}
                         </Button>
                       )}
@@ -321,25 +343,36 @@ export default function OffersDashboard() {
                         <>
                           {!isFarmer ? (
                             offer.order ? (
-                              <Button size="sm" variant="secondary" icon={<FileText className="w-3.5 h-3.5" />} onClick={() => setReceiptOrder(offer.order)}>
+                              <Button size="sm" variant="secondary" icon={<FileText className="w-3.5 h-3.5" />} onClick={() => setReceiptOrder(offer.order)} className="w-full sm:w-auto justify-center">
                                 {t('orders.card.actions.viewReceipt', 'Official Receipt')}
                               </Button>
                             ) : (
-                              <Button size="sm" variant="lime" icon={<ShoppingBag className="w-3.5 h-3.5" />} onClick={() => setCheckoutOffer(offer)}>
+                              <Button size="sm" variant="lime" icon={<ShoppingBag className="w-3.5 h-3.5" />} onClick={() => setCheckoutOffer(offer)} className="w-full sm:w-auto justify-center">
                                 {t('offers.card.actions.checkout', 'Proceed to Settlement & Pay')}
                               </Button>
                             )
                           ) : offer.order ? (
-                            <Button size="sm" variant="secondary" icon={<FileText className="w-3.5 h-3.5" />} onClick={() => setReceiptOrder(offer.order)}>
+                            <Button size="sm" variant="secondary" icon={<FileText className="w-3.5 h-3.5" />} onClick={() => setReceiptOrder(offer.order)} className="w-full sm:w-auto justify-center">
                               {t('orders.card.actions.viewReceipt', 'Official Receipt')}
                             </Button>
                           ) : (
-                            <span className="text-xs text-warning font-semibold flex items-center gap-1.5 bg-warning-soft px-3 py-1 rounded-lg">
-                              <Clock className="w-3.5 h-3.5" /> {t('common.loading', 'Awaiting buyer checkout')}
+                            <span className="text-xs text-warning font-semibold flex items-center justify-center gap-1.5 bg-warning-soft px-3 py-1.5 rounded-lg w-full sm:w-auto">
+                              <Clock className="w-3.5 h-3.5" /> {t('offers.awaitingCheckout', 'Awaiting buyer checkout')}
                             </span>
                           )}
                         </>
                       )}
+
+                      <Tooltip label={t('messages.messageBtn', 'Message')}>
+                        <button
+                          type="button"
+                          onClick={() => handleMessagePartner(offer)}
+                          className="w-8 h-8 flex items-center justify-center text-ink-subtle hover:text-brand-800 dark:hover:text-lime-400 hover:bg-brand-50 dark:hover:bg-brand-900/40 rounded-xl border border-line transition-colors cursor-pointer"
+                          aria-label={t('messages.messageBtn', 'Message')}
+                        >
+                          <MessageSquare className="w-4 h-4" />
+                        </button>
+                      </Tooltip>
 
                       <Tooltip label={t('common.view', 'View listing')}>
                         <Link

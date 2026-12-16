@@ -34,7 +34,7 @@ import {
   fetchAdminComplaintsApi,
 } from '../services/api';
 import { getCropImageUrl, handleImageFallback } from '../utils/cropImages';
-import { formatCurrency, formatNumber, formatDate } from '../utils/formatters';
+import { formatCurrency, formatNumber, formatDate, translateCategory } from '../utils/formatters';
 
 export default function AdminDashboard() {
   const { t, i18n } = useTranslation();
@@ -316,18 +316,18 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-canvas text-ink flex flex-col">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6 flex-1 fade-in">
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1 pb-24 lg:pb-8 fade-in">
         {/* Top Header Banner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
           <div className="flex items-center space-x-3.5">
-            <div className="p-3 bg-brand-50 dark:bg-brand-900/40 border border-brand-200/60 dark:border-brand-800 rounded-2xl text-brand-800 dark:text-lime-400 shadow-sm">
+            <div className="p-3 bg-brand-50 dark:bg-brand-900/40 border border-brand-200/60 dark:border-brand-800 rounded-2xl text-brand-800 dark:text-lime-400 shadow-sm shrink-0">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-heading">{t('admin.title')}</h1>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-ink font-heading">{t('admin.title')}</h1>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-800 dark:text-lime-400 border border-brand-200/50 uppercase">
-                  FarmDex Ops
+                  {t('admin.opsBadge', 'FarmDex Ops')}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
@@ -347,7 +347,7 @@ export default function AdminDashboard() {
                 if (activeTab === 'complaints') loadComplaints(complaintsPagination.page);
                 if (activeTab === 'audit') loadAuditLogs(auditPagination.page);
               }}
-              className="px-4 py-2 bg-surface border border-line hover:bg-surface-muted text-ink rounded-xl shadow-card transition-all cursor-pointer flex items-center gap-2 text-xs font-bold active:scale-[0.98]"
+              className="px-4 py-2 bg-surface border border-line hover:bg-surface-muted text-ink rounded-xl shadow-card transition-all cursor-pointer flex items-center justify-center gap-2 text-xs font-bold active:scale-[0.98] w-full sm:w-auto"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{t('common.refresh')}</span>
@@ -374,7 +374,7 @@ export default function AdminDashboard() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-line">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 border-b border-line -mx-4 px-4 sm:mx-0 sm:px-0">
           {[
             { id: 'overview', label: t('admin.tabs.overview'), icon: DollarSign },
             { id: 'users', label: t('admin.tabs.users'), icon: Users, badge: stats?.users?.total },
@@ -420,7 +420,7 @@ export default function AdminDashboard() {
         {activeTab === 'overview' && stats && (
           <div className="space-y-6">
             {/* Top KPI Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="p-5 rounded-xl bg-surface border border-line shadow-card space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t('admin.stats.activeUsers')}</span>
@@ -430,7 +430,7 @@ export default function AdminDashboard() {
                 </div>
                 <div className="text-2xl font-bold text-ink font-mono">{formatNumber(stats.users.total, i18n.language)}</div>
                 <div className="flex items-center gap-3 text-xs text-ink-muted">
-                  <span className="text-brand-800 font-medium">{formatNumber(stats.users.farmers, i18n.language)} {t('auth.roleFarmer')}</span>
+                  <span className="text-brand-800 dark:text-lime-400 font-medium">{formatNumber(stats.users.farmers, i18n.language)} {t('auth.roleFarmer')}</span>
                   <span>&bull;</span>
                   <span className="text-info font-medium">{formatNumber(stats.users.buyers, i18n.language)} {t('auth.roleBuyer')}</span>
                 </div>
@@ -439,11 +439,11 @@ export default function AdminDashboard() {
               <div className="p-5 rounded-xl bg-surface border border-line shadow-card space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t('admin.stats.totalGmv')}</span>
-                  <div className="p-2 bg-brand-50 text-brand-800 rounded-lg">
+                  <div className="p-2 bg-brand-50 dark:bg-brand-950/60 text-brand-800 dark:text-lime-400 rounded-lg">
                     <DollarSign className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-brand-800 font-mono">
+                <div className="text-2xl font-bold text-brand-800 dark:text-lime-400 font-mono">
                   {formatCurrency(stats.payments.totalSettledRevenue || 0, i18n.language)}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-ink-muted">
@@ -453,29 +453,29 @@ export default function AdminDashboard() {
 
               <div className="p-5 rounded-xl bg-surface border border-line shadow-card space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Marketplace Produce</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t('admin.marketplaceProduce', 'Marketplace Produce')}</span>
                   <div className="p-2 bg-warning-soft text-warning rounded-lg">
                     <Sprout className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-ink font-mono">{stats.listings.total}</div>
+                <div className="text-2xl font-bold text-ink font-mono">{formatNumber(stats.listings.total, i18n.language)}</div>
                 <div className="flex items-center gap-3 text-xs text-ink-muted">
-                  <span className="text-brand-800 font-medium">{stats.listings.active} Active</span>
+                  <span className="text-brand-800 dark:text-lime-400 font-medium">{t('admin.activeCount', { count: stats.listings.active })}</span>
                   <span>&bull;</span>
-                  <span className="text-danger font-medium">{stats.listings.suspended} Suspended</span>
+                  <span className="text-danger font-medium">{t('admin.suspendedCount', { count: stats.listings.suspended })}</span>
                 </div>
               </div>
 
               <div className="p-5 rounded-xl bg-surface border border-line shadow-card space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Open Disputes</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{t('admin.openDisputes', 'Open Disputes')}</span>
                   <div className="p-2 bg-danger-soft text-danger rounded-lg">
                     <AlertTriangle className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl font-bold text-danger font-mono">{stats.complaints.open}</div>
+                <div className="text-2xl font-bold text-danger font-mono">{formatNumber(stats.complaints.open, i18n.language)}</div>
                 <div className="flex items-center gap-2 text-xs text-ink-muted">
-                  <span>{stats.complaints.resolved} resolved cases</span>
+                  <span>{t('admin.resolvedCases', { count: stats.complaints.resolved })}</span>
                 </div>
               </div>
             </div>
@@ -485,23 +485,23 @@ export default function AdminDashboard() {
               {/* Order Fulfillment Breakdown */}
               <div className="p-5 rounded-xl bg-surface border border-line space-y-4 shadow-card">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-brand-800" /> Order Fulfillment Pipeline
+                  <ShoppingBag className="w-4 h-4 text-brand-800 dark:text-lime-400" /> {t('admin.pipelineTitle', 'Order Fulfillment Pipeline')}
                 </h3>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Pending Orders</span>
+                    <span className="text-ink-muted">{t('admin.pendingOrders', 'Pending Orders')}</span>
                     <span className="text-warning font-bold font-mono">{stats.orders.pending}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Dispatched / In-Transit</span>
+                    <span className="text-ink-muted">{t('admin.dispatchedInTransit', 'Dispatched / In-Transit')}</span>
                     <span className="text-info font-bold font-mono">{stats.orders.shipped}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Delivered Orders</span>
-                    <span className="text-brand-800 font-bold font-mono">{stats.orders.delivered}</span>
+                    <span className="text-ink-muted">{t('admin.deliveredOrders', 'Delivered Orders')}</span>
+                    <span className="text-brand-800 dark:text-lime-400 font-bold font-mono">{stats.orders.delivered}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Cancelled Orders</span>
+                    <span className="text-ink-muted">{t('admin.cancelledOrders', 'Cancelled Orders')}</span>
                     <span className="text-ink-muted font-bold font-mono">{stats.orders.cancelled}</span>
                   </div>
                 </div>
@@ -510,19 +510,19 @@ export default function AdminDashboard() {
               {/* Consignment Delivery Breakdown */}
               <div className="p-5 rounded-xl bg-surface border border-line space-y-4 shadow-card">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-info" /> Logistics &amp; Shipping
+                  <Truck className="w-4 h-4 text-info" /> {t('admin.logisticsTitle', 'Logistics & Shipping')}
                 </h3>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Active Shipments</span>
+                    <span className="text-ink-muted">{t('admin.activeShipments', 'Active Shipments')}</span>
                     <span className="text-info font-bold font-mono">{stats.deliveries.inTransit}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Completed Deliveries</span>
-                    <span className="text-brand-800 font-bold font-mono">{stats.deliveries.delivered}</span>
+                    <span className="text-ink-muted">{t('admin.completedDeliveries', 'Completed Deliveries')}</span>
+                    <span className="text-brand-800 dark:text-lime-400 font-bold font-mono">{stats.deliveries.delivered}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Total Waybills Issued</span>
+                    <span className="text-ink-muted">{t('admin.waybillsIssued', 'Total Waybills Issued')}</span>
                     <span className="text-ink font-bold font-mono">{stats.deliveries.total}</span>
                   </div>
                 </div>
@@ -531,19 +531,19 @@ export default function AdminDashboard() {
               {/* User Account Integrity */}
               <div className="p-5 rounded-xl bg-surface border border-line space-y-4 shadow-card">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-brand-800" /> User Verification &amp; Security
+                  <UserCheck className="w-4 h-4 text-brand-800 dark:text-lime-400" /> {t('admin.securityTitle', 'User Verification & Security')}
                 </h3>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Active Users</span>
-                    <span className="text-brand-800 font-bold font-mono">{stats.users.active}</span>
+                    <span className="text-ink-muted">{t('admin.activeUsers', 'Active Users')}</span>
+                    <span className="text-brand-800 dark:text-lime-400 font-bold font-mono">{stats.users.active}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Verified Profiles</span>
+                    <span className="text-ink-muted">{t('admin.verifiedProfiles', 'Verified Profiles')}</span>
                     <span className="text-info font-bold font-mono">{stats.users.verified}</span>
                   </div>
                   <div className="flex justify-between p-2 rounded-lg bg-surface-muted border border-line">
-                    <span className="text-ink-muted">Suspended / Inactive</span>
+                    <span className="text-ink-muted">{t('admin.suspendedInactive', 'Suspended / Inactive')}</span>
                     <span className="text-danger font-bold font-mono">{stats.users.inactive}</span>
                   </div>
                 </div>
@@ -554,7 +554,7 @@ export default function AdminDashboard() {
             <div className="p-5 rounded-xl bg-surface border border-line space-y-4 shadow-card">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-brand-800" /> Recent Platform Orders
+                  <ShoppingBag className="w-4 h-4 text-brand-800" /> {t('admin.recentOrders', 'Recent Platform Orders')}
                 </h3>
                 <button
                   onClick={() => setActiveTab('orders')}
@@ -579,10 +579,10 @@ export default function AdminDashboard() {
                   <tbody className="divide-y divide-line">
                     {stats.recent.orders.map((ord) => (
                       <tr key={ord.id} className="hover:bg-surface-muted/70">
-                        <td className="py-2.5 font-mono text-brand-800 font-bold">#{ord.id.slice(0, 8)}</td>
+                        <td className="py-2.5 font-mono text-brand-800 dark:text-lime-400 font-bold">#{ord.id.slice(0, 8)}</td>
                         <td className="py-2.5 text-ink">{ord.buyer?.name}</td>
                         <td className="py-2.5 text-ink">{ord.farmer?.name}</td>
-                        <td className="py-2.5 text-brand-800 font-bold font-mono">{formatCurrency(ord.totalAmount, i18n.language)}</td>
+                        <td className="py-2.5 text-brand-800 dark:text-lime-400 font-bold font-mono">{formatCurrency(ord.totalAmount, i18n.language)}</td>
                         <td className="py-2.5">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-medium ${
@@ -617,7 +617,7 @@ export default function AdminDashboard() {
                 <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-2.5" />
                 <input
                   type="text"
-                  placeholder="Search users by name, email, or phone..."
+                  placeholder={t('admin.searchUsers', 'Search users by name, email, or phone...')}
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && loadUsers(1)}
@@ -634,17 +634,17 @@ export default function AdminDashboard() {
                   }}
                   className="px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:border-brand-500"
                 >
-                  <option value="ALL">All Roles</option>
-                  <option value="FARMER">Farmers</option>
-                  <option value="BUYER">Buyers</option>
-                  <option value="ADMIN">Admins</option>
+                  <option value="ALL">{t('admin.allRoles', 'All Roles')}</option>
+                  <option value="FARMER">{t('admin.farmers', 'Farmers')}</option>
+                  <option value="BUYER">{t('admin.buyers', 'Buyers')}</option>
+                  <option value="ADMIN">{t('admin.admins', 'Admins')}</option>
                 </select>
 
                 <button
                   onClick={() => loadUsers(1)}
                   className="px-3.5 py-2 bg-brand-800 hover:bg-brand-800 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
-                  Apply Filters
+                  {t('admin.applyFilters', 'Apply Filters')}
                 </button>
               </div>
             </div>
@@ -653,22 +653,21 @@ export default function AdminDashboard() {
             <div className="p-4 sm:p-5 rounded-xl bg-surface border border-line shadow-card space-y-4">
               <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span>
-                  Showing <strong className="text-ink">{users.length}</strong> of{' '}
-                  <strong className="text-ink">{usersPagination.totalCount}</strong> users
+                  {t('common.showingSummary', { count: users.length, total: usersPagination.totalCount })}
                 </span>
-                <span>Page {usersPagination.page} of {usersPagination.totalPages}</span>
+                <span>{t('common.pageOf', { page: usersPagination.page, total: usersPagination.totalPages })}</span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-line text-ink-muted uppercase text-[11px] font-semibold">
-                      <th className="pb-3">User / Identity</th>
-                      <th className="pb-3">Role</th>
-                      <th className="pb-3">Profile Metadata</th>
-                      <th className="pb-3">Verification</th>
-                      <th className="pb-3">Account Status</th>
-                      <th className="pb-3 text-right">Actions</th>
+                      <th className="pb-3">{t('admin.userIdentity', 'User / Identity')}</th>
+                      <th className="pb-3">{t('admin.userTable.role', 'Role')}</th>
+                      <th className="pb-3">{t('admin.profileMetadata', 'Profile Metadata')}</th>
+                      <th className="pb-3">{t('admin.userTable.verification', 'Verification')}</th>
+                      <th className="pb-3">{t('admin.userTable.accountStatus', 'Account Status')}</th>
+                      <th className="pb-3 text-right">{t('admin.userTable.actions', 'Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -743,7 +742,7 @@ export default function AdminDashboard() {
                                 : 'bg-success-soft text-success border border-success-edge hover:bg-emerald-100'
                             }`}
                           >
-                            {usr.isActive ? 'Deactivate' : 'Activate'}
+                            {usr.isActive ? t('admin.deactivate', 'Deactivate') : t('admin.activateBtn', 'Activate')}
                           </button>
                         </td>
                       </tr>
@@ -759,7 +758,7 @@ export default function AdminDashboard() {
                   onClick={() => loadUsers(usersPagination.page - 1)}
                   className="px-3 py-1.5 bg-surface border border-line hover:bg-surface-muted rounded-lg text-xs disabled:opacity-40 cursor-pointer flex items-center gap-1"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Previous
+                  <ChevronLeft className="w-3.5 h-3.5" /> {t('common.previous', 'Previous')}
                 </button>
                 <span className="text-xs text-ink-muted">
                   {usersPagination.page} / {usersPagination.totalPages}
@@ -769,7 +768,7 @@ export default function AdminDashboard() {
                   onClick={() => loadUsers(usersPagination.page + 1)}
                   className="px-3 py-1.5 bg-surface border border-line hover:bg-surface-muted rounded-lg text-xs disabled:opacity-40 cursor-pointer flex items-center gap-1"
                 >
-                  Next <ChevronRight className="w-3.5 h-3.5" />
+                  {t('common.next', 'Next')} <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -785,7 +784,7 @@ export default function AdminDashboard() {
                 <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-2.5" />
                 <input
                   type="text"
-                  placeholder="Search listings by crop name or location..."
+                  placeholder={t('admin.searchListings', 'Search listings by crop name or location...')}
                   value={listingSearch}
                   onChange={(e) => setListingSearch(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && loadListings(1)}
@@ -800,18 +799,18 @@ export default function AdminDashboard() {
                   onChange={(e) => setListingStatusFilter(e.target.value)}
                   className="px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:border-brand-500"
                 >
-                  <option value="ALL">All Statuses</option>
-                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="ALL">{t('admin.allStatuses', 'All Statuses')}</option>
+                  <option value="ACTIVE">{t('status.active', 'ACTIVE')}</option>
                   <option value="SUSPENDED">SUSPENDED</option>
-                  <option value="SOLD_OUT">SOLD_OUT</option>
-                  <option value="INACTIVE">INACTIVE</option>
+                  <option value="SOLD_OUT">{t('status.soldOut', 'SOLD_OUT')}</option>
+                  <option value="INACTIVE">{t('status.inactive', 'INACTIVE')}</option>
                 </select>
 
                 <button
                   onClick={() => loadListings(1)}
                   className="px-3.5 py-2 bg-brand-800 hover:bg-brand-800 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
-                  Filter
+                  {t('common.filter', 'Filter')}
                 </button>
               </div>
             </div>
@@ -820,22 +819,21 @@ export default function AdminDashboard() {
             <div className="p-4 sm:p-5 rounded-xl bg-surface border border-line shadow-card space-y-4">
               <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span>
-                  Showing <strong className="text-ink">{listings.length}</strong> of{' '}
-                  <strong className="text-ink">{listingsPagination.totalCount}</strong> listings
+                  {t('common.showingSummary', { count: listings.length, total: listingsPagination.totalCount })}
                 </span>
-                <span>Page {listingsPagination.page} of {listingsPagination.totalPages}</span>
+                <span>{t('common.pageOf', { page: listingsPagination.page, total: listingsPagination.totalPages })}</span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-line text-ink-muted uppercase text-[11px] font-semibold">
-                      <th className="pb-3">Produce Item</th>
-                      <th className="pb-3">Farmer</th>
-                      <th className="pb-3">Quantity &amp; Price</th>
-                      <th className="pb-3">Location</th>
-                      <th className="pb-3">Status</th>
-                      <th className="pb-3 text-right">Moderation Action</th>
+                      <th className="pb-3">{t('admin.produceItem', 'Produce Item')}</th>
+                      <th className="pb-3">{t('offers.card.farmer', 'Farmer')}</th>
+                      <th className="pb-3">{t('admin.quantityPrice', 'Quantity & Price')}</th>
+                      <th className="pb-3">{t('common.location', 'Location')}</th>
+                      <th className="pb-3">{t('common.status', 'Status')}</th>
+                      <th className="pb-3 text-right">{t('admin.moderationAction', 'Moderation Action')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -888,7 +886,7 @@ export default function AdminDashboard() {
                               disabled={listingActionLoading[item.id]}
                               className="px-2.5 py-1 bg-success-soft hover:bg-emerald-100 text-success border border-success-edge rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                             >
-                              Reinstate
+                              {t('admin.reinstate', 'Reinstate')}
                             </button>
                           ) : (
                             <button
@@ -896,7 +894,7 @@ export default function AdminDashboard() {
                               disabled={listingActionLoading[item.id]}
                               className="px-2.5 py-1 bg-danger-soft hover:bg-red-100 text-danger border border-danger-edge rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                             >
-                              Suspend
+                              {t('admin.suspendBtn', 'Suspend')}
                             </button>
                           )}
                         </td>
@@ -913,7 +911,7 @@ export default function AdminDashboard() {
                   onClick={() => loadListings(listingsPagination.page - 1)}
                   className="px-3 py-1.5 bg-surface border border-line hover:bg-surface-muted rounded-lg text-xs disabled:opacity-40 cursor-pointer flex items-center gap-1"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Previous
+                  <ChevronLeft className="w-3.5 h-3.5" /> {t('common.previous', 'Previous')}
                 </button>
                 <span className="text-xs text-ink-muted">
                   {listingsPagination.page} / {listingsPagination.totalPages}
@@ -923,7 +921,7 @@ export default function AdminDashboard() {
                   onClick={() => loadListings(listingsPagination.page + 1)}
                   className="px-3 py-1.5 bg-surface border border-line hover:bg-surface-muted rounded-lg text-xs disabled:opacity-40 cursor-pointer flex items-center gap-1"
                 >
-                  Next <ChevronRight className="w-3.5 h-3.5" />
+                  {t('common.next', 'Next')} <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -939,7 +937,7 @@ export default function AdminDashboard() {
                 <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-2.5" />
                 <input
                   type="text"
-                  placeholder="Search orders by ID, buyer or farmer name/email..."
+                  placeholder={t('admin.searchOrders', 'Search orders by ID, buyer or farmer name/email...')}
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && loadOrders(1)}
@@ -954,19 +952,19 @@ export default function AdminDashboard() {
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
                   className="px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:border-brand-500"
                 >
-                  <option value="ALL">All Order Statuses</option>
-                  <option value="PENDING">PENDING</option>
-                  <option value="CONFIRMED">CONFIRMED</option>
-                  <option value="SHIPPED">SHIPPED</option>
-                  <option value="DELIVERED">DELIVERED</option>
-                  <option value="CANCELLED">CANCELLED</option>
+                  <option value="ALL">{t('admin.allOrderStatuses', 'All Order Statuses')}</option>
+                  <option value="PENDING">{t('status.pending', 'PENDING')}</option>
+                  <option value="CONFIRMED">{t('status.confirmed', 'CONFIRMED')}</option>
+                  <option value="SHIPPED">{t('status.shipped', 'SHIPPED')}</option>
+                  <option value="DELIVERED">{t('status.delivered', 'DELIVERED')}</option>
+                  <option value="CANCELLED">{t('status.cancelled', 'CANCELLED')}</option>
                 </select>
 
                 <button
                   onClick={() => loadOrders(1)}
                   className="px-3.5 py-2 bg-brand-800 hover:bg-brand-800 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
-                  Filter
+                  {t('common.filter', 'Filter')}
                 </button>
               </div>
             </div>
@@ -975,23 +973,22 @@ export default function AdminDashboard() {
             <div className="p-4 sm:p-5 rounded-xl bg-surface border border-line shadow-card space-y-4">
               <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span>
-                  Showing <strong className="text-ink">{orders.length}</strong> of{' '}
-                  <strong className="text-ink">{ordersPagination.totalCount}</strong> orders
+                  {t('common.showingSummary', { count: orders.length, total: ordersPagination.totalCount })}
                 </span>
-                <span>Page {ordersPagination.page} of {ordersPagination.totalPages}</span>
+                <span>{t('common.pageOf', { page: ordersPagination.page, total: ordersPagination.totalPages })}</span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-line text-ink-muted uppercase text-[11px] font-semibold">
-                      <th className="pb-3">Order Reference</th>
-                      <th className="pb-3">Buyer</th>
-                      <th className="pb-3">Farmer</th>
-                      <th className="pb-3">Items Snapshot</th>
-                      <th className="pb-3">Total Amount</th>
-                      <th className="pb-3">Payment</th>
-                      <th className="pb-3">Consignment Tracking</th>
+                      <th className="pb-3">{t('admin.orderRef', 'Order Reference')}</th>
+                      <th className="pb-3">{t('orders.card.buyer', 'Buyer')}</th>
+                      <th className="pb-3">{t('offers.card.farmer', 'Farmer')}</th>
+                      <th className="pb-3">{t('admin.itemsSnapshot', 'Items Snapshot')}</th>
+                      <th className="pb-3">{t('admin.totalAmount', 'Total Amount')}</th>
+                      <th className="pb-3">{t('orders.card.payment', 'Payment')}</th>
+                      <th className="pb-3">{t('orders.card.delivery', 'Consignment Tracking')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -1080,7 +1077,7 @@ export default function AdminDashboard() {
             {/* Filter Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-surface border border-line rounded-xl shadow-card">
               <div className="text-xs text-ink-muted">
-                Review user disputes, buyer claims, and marketplace complaints
+                {t('admin.disputesDesc', 'Review user disputes, buyer claims, and marketplace complaints')}
               </div>
 
               <div className="flex items-center gap-2">
@@ -1090,18 +1087,18 @@ export default function AdminDashboard() {
                   onChange={(e) => setComplaintStatusFilter(e.target.value)}
                   className="px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-ink focus:outline-none focus:border-brand-500"
                 >
-                  <option value="ALL">All Complaint Statuses</option>
+                  <option value="ALL">{t('admin.allComplaintStatuses', 'All Complaint Statuses')}</option>
                   <option value="OPEN">OPEN</option>
-                  <option value="UNDER_REVIEW">UNDER_REVIEW</option>
-                  <option value="RESOLVED">RESOLVED</option>
-                  <option value="DISMISSED">DISMISSED</option>
+                  <option value="UNDER_REVIEW">{t('status.underReview', 'UNDER_REVIEW')}</option>
+                  <option value="RESOLVED">{t('status.resolved', 'RESOLVED')}</option>
+                  <option value="DISMISSED">{t('status.dismissed', 'DISMISSED')}</option>
                 </select>
 
                 <button
                   onClick={() => loadComplaints(1)}
                   className="px-3.5 py-2 bg-brand-800 hover:bg-brand-800 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
-                  Filter
+                  {t('common.filter', 'Filter')}
                 </button>
               </div>
             </div>
@@ -1110,7 +1107,7 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 gap-4">
               {complaints.length === 0 ? (
                 <div className="p-12 text-center bg-surface border border-line rounded-xl text-ink-muted text-sm shadow-card">
-                  No disputes or complaints found matching the selected filter.
+                  {t('admin.noComplaints', 'No disputes or complaints found matching the selected filter.')}
                 </div>
               ) : (
                 complaints.map((comp) => (
@@ -1120,7 +1117,7 @@ export default function AdminDashboard() {
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-ink">Dispute #{comp.id.slice(0, 8)}</span>
+                        <span className="font-bold text-ink">{t('admin.disputeLabel', { id: comp.id.slice(0, 8) })}</span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                             comp.status === 'OPEN'
@@ -1136,50 +1133,50 @@ export default function AdminDashboard() {
                         </span>
                       </div>
                       <span className="text-[11px] text-ink-subtle">
-                        Filed: {new Date(comp.createdAt).toLocaleString('en-IN')}
+                        {t('admin.filedOn', 'Filed:')} {formatDate(comp.createdAt, i18n.language)}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px]">
                       <div>
-                        <span className="text-ink-muted block uppercase font-semibold">Reported By</span>
+                        <span className="text-ink-muted block uppercase font-semibold">{t('admin.reportedBy', 'Reported By')}</span>
                         <span className="text-ink font-bold">{comp.reportedBy?.name}</span>{' '}
                         <span className="text-ink-muted">({comp.reportedBy?.email})</span>
                       </div>
                       <div>
-                        <span className="text-ink-muted block uppercase font-semibold">Target Reference</span>
+                        <span className="text-ink-muted block uppercase font-semibold">{t('admin.targetRef', 'Target Reference')}</span>
                         {comp.listing && (
-                          <span className="text-brand-800 font-medium">Produce Listing: {comp.listing.cropName}</span>
+                          <span className="text-brand-800 font-medium">{t('admin.produceListing', 'Produce Listing:')} {comp.listing.cropName}</span>
                         )}
                         {comp.order && (
-                          <span className="text-info font-medium font-mono">Order Reference: #{comp.order.id.slice(0, 8)}</span>
+                          <span className="text-info font-medium font-mono">{t('admin.orderRefLabel', 'Order Reference:')} #{comp.order.id.slice(0, 8)}</span>
                         )}
                       </div>
                     </div>
 
                     <div className="p-3.5 rounded-lg bg-surface-muted border border-line">
-                      <div className="font-semibold text-danger text-xs mb-1">Reason: {comp.reason}</div>
+                      <div className="font-semibold text-danger text-xs mb-1">{t('admin.reasonLabel', 'Reason:')} {comp.reason}</div>
                       <div className="text-ink text-xs leading-relaxed">{comp.description}</div>
                     </div>
 
                     {comp.adminResponse && (
                       <div className="p-3.5 rounded-lg bg-brand-50 border border-brand-200 text-xs">
-                        <span className="text-brand-800 font-bold block mb-1">Official Resolution Response:</span>
+                        <span className="text-brand-800 font-bold block mb-1">{t('admin.officialResponse', 'Official Resolution Response:')}</span>
                         <p className="text-ink leading-relaxed">{comp.adminResponse}</p>
                       </div>
                     )}
 
                     <div className="pt-2 flex justify-end">
-                      <button
-                        onClick={() => {
-                          setSelectedComplaint(comp);
-                          setComplaintResponseText(comp.adminResponse || '');
-                        }}
-                        className="px-3.5 py-1.5 bg-brand-800 hover:bg-brand-800 text-white rounded-lg text-xs font-medium cursor-pointer transition-colors shadow-sm flex items-center gap-1.5"
-                      >
-                        <ShieldAlert className="w-3.5 h-3.5" />
-                        <span>Manage Resolution</span>
-                      </button>
+                          <button
+                            onClick={() => {
+                              setSelectedComplaint(comp);
+                              setComplaintResponseText(comp.adminResponse || '');
+                            }}
+                            className="px-3.5 py-1.5 bg-brand-800 hover:bg-brand-800 text-white rounded-lg text-xs font-medium cursor-pointer transition-colors shadow-sm flex items-center gap-1.5"
+                          >
+                            <ShieldAlert className="w-3.5 h-3.5" />
+                            <span>{t('admin.manageResolution', 'Manage Resolution')}</span>
+                          </button>
                     </div>
                   </div>
                 ))
@@ -1193,21 +1190,21 @@ export default function AdminDashboard() {
           <div className="p-4 sm:p-5 rounded-xl bg-surface border border-line shadow-card space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-ink text-sm flex items-center gap-2">
-                <FileText className="w-4 h-4 text-brand-800" /> Platform Security &amp; Audit Trail
+                <FileText className="w-4 h-4 text-brand-800" /> {t('admin.auditTitle', 'Platform Security & Audit Trail')}
               </h3>
-              <span className="text-ink-subtle font-mono text-[11px]">Immutable Ledger</span>
+              <span className="text-ink-subtle font-mono text-[11px]">{t('admin.immutableLedger', 'Immutable Ledger')}</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-line text-ink-muted uppercase text-[11px] font-semibold">
-                    <th className="pb-3">Timestamp</th>
-                    <th className="pb-3">Administrator</th>
-                    <th className="pb-3">Action Event</th>
-                    <th className="pb-3">Target Entity</th>
-                    <th className="pb-3">Details / Payload</th>
-                    <th className="pb-3">Source IP</th>
+                    <th className="pb-3">{t('admin.timestamp', 'Timestamp')}</th>
+                    <th className="pb-3">{t('admin.administrator', 'Administrator')}</th>
+                    <th className="pb-3">{t('admin.actionEvent', 'Action Event')}</th>
+                    <th className="pb-3">{t('admin.targetEntity', 'Target Entity')}</th>
+                    <th className="pb-3">{t('admin.detailsPayload', 'Details / Payload')}</th>
+                    <th className="pb-3">{t('admin.sourceIp', 'Source IP')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line font-mono">
@@ -1266,7 +1263,7 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="font-bold text-ink text-base flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-warning" />
-                Resolve Dispute #{selectedComplaint.id.slice(0, 8)}
+                {t('admin.resolveModalTitle', { id: selectedComplaint.id.slice(0, 8) })}
               </h3>
               <button
                 onClick={() => setSelectedComplaint(null)}
@@ -1278,23 +1275,23 @@ export default function AdminDashboard() {
 
             <div className="p-3.5 bg-surface-muted rounded-xl border border-line text-xs space-y-1">
               <div className="text-ink">
-                <strong>Complainant:</strong> {selectedComplaint.reportedBy?.name}
+                <strong>{t('admin.complainant', 'Complainant:')}</strong> {selectedComplaint.reportedBy?.name}
               </div>
               <div className="text-danger">
-                <strong>Reason:</strong> {selectedComplaint.reason}
+                <strong>{t('admin.reasonLabel', 'Reason:')}</strong> {selectedComplaint.reason}
               </div>
               <p className="text-ink-muted text-xs mt-2 leading-relaxed">{selectedComplaint.description}</p>
             </div>
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold uppercase text-ink">
-                Official Administrative Response
+                {t('admin.officialAdminResponse', 'Official Administrative Response')}
               </label>
               <textarea
                 rows={4}
                 value={complaintResponseText}
                 onChange={(e) => setComplaintResponseText(e.target.value)}
-                placeholder="Enter investigation findings, corrective actions taken, and formal resolution text..."
+                placeholder={t('admin.responsePlaceholder', 'Enter investigation findings, corrective actions taken, and formal resolution text...')}
                 className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-colors"
               />
             </div>
@@ -1304,28 +1301,28 @@ export default function AdminDashboard() {
                 onClick={() => setSelectedComplaint(null)}
                 className="w-full sm:w-auto px-4 py-2 bg-surface hover:bg-surface-muted text-ink border border-line text-xs font-medium rounded-lg transition-colors cursor-pointer"
               >
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </button>
               <button
                 disabled={complaintUpdating}
                 onClick={() => handleResolveComplaint('UNDER_REVIEW')}
                 className="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-card"
               >
-                Mark Under Review
+                {t('admin.markUnderReview', 'Mark Under Review')}
               </button>
               <button
                 disabled={complaintUpdating}
                 onClick={() => handleResolveComplaint('DISMISSED')}
                 className="w-full sm:w-auto px-4 py-2 bg-surface hover:bg-surface-muted text-ink border border-line text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-card"
               >
-                Dismiss
+                {t('admin.dismiss', 'Dismiss')}
               </button>
               <button
                 disabled={complaintUpdating}
                 onClick={() => handleResolveComplaint('RESOLVED')}
                 className="w-full sm:w-auto px-4 py-2 bg-brand-800 hover:bg-brand-800 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer shadow-card"
               >
-                Resolve Case
+                {t('admin.resolveCase', 'Resolve Case')}
               </button>
             </div>
           </div>

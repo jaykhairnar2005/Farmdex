@@ -82,7 +82,7 @@ function ToastRegion({ toasts, onDismiss }) {
     <div
       aria-live="assertive"
       aria-atomic="false"
-      className="fixed bottom-5 right-5 z-[200] flex flex-col gap-2 max-w-sm w-full"
+      className="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-[200] flex flex-col gap-2 sm:max-w-sm sm:w-full"
     >
       {toasts.map((t) => (
         <div

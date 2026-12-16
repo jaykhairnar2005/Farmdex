@@ -1,11 +1,13 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * FarmDex Pagination
  * Compact, accessible prev/next with current page indicator.
  */
 export function Pagination({ page, totalPages, onChange, className = '' }) {
+  const { t } = useTranslation();
   if (!totalPages || totalPages <= 1) return null;
   const canPrev = page > 1;
   const canNext = page < totalPages;
@@ -27,11 +29,11 @@ export function Pagination({ page, totalPages, onChange, className = '' }) {
         className={btn}
       >
         <ChevronLeft className="w-4 h-4" />
-        <span className="hidden sm:inline">Previous</span>
+        <span className="hidden sm:inline">{t('common.previous', 'Previous')}</span>
       </button>
 
       <span className="text-sm text-ink-muted tabular-nums">
-        Page <span className="font-semibold text-ink">{page}</span> of {totalPages}
+        {t('common.page', 'Page')} <span className="font-semibold text-ink">{page}</span> {t('common.of', 'of')} {totalPages}
       </span>
 
       <button
@@ -40,7 +42,7 @@ export function Pagination({ page, totalPages, onChange, className = '' }) {
         disabled={!canNext}
         className={btn}
       >
-        <span className="hidden sm:inline">Next</span>
+        <span className="hidden sm:inline">{t('common.next', 'Next')}</span>
         <ChevronRight className="w-4 h-4" />
       </button>
     </nav>

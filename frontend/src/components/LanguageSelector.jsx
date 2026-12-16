@@ -44,32 +44,36 @@ export default function LanguageSelector({ variant = 'desktop' }) {
   if (variant === 'mobile') {
     return (
       <div className="w-full">
-        <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-charcoal-500 dark:text-ink-muted">
-          <Globe className="w-4 h-4 text-forest-600 dark:text-emerald-400" />
-          <span>{t('common.language', 'Language')}</span>
+        <div className="flex items-center justify-between px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <span className="flex items-center gap-2">
+            <Globe className="w-4 h-4 text-brand-700 dark:text-lime-400" />
+            <span>{t('common.language', 'Language')}</span>
+          </span>
+          <span className="text-[10px] font-mono text-ink-subtle">{currentLang.code.toUpperCase()}</span>
         </div>
-        <div className="grid grid-cols-2 gap-1.5 p-1 mt-1 bg-sand-100/60 dark:bg-surface-muted/80 rounded-xl border border-sand-200/80 dark:border-line">
+        <div className="grid grid-cols-2 gap-1.5 p-1.5 mt-1 bg-surface-muted/60 rounded-xl border border-line">
           {LANGUAGES.map((lang) => {
             const isActive = (i18n.language || 'en').startsWith(lang.code);
             return (
               <button
                 key={lang.code}
+                type="button"
                 onClick={() => handleSelect(lang.code)}
-                className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer active:scale-[0.98] ${
                   isActive
-                    ? 'bg-forest-600 text-white dark:bg-emerald-600 dark:text-white font-semibold shadow-xs'
-                    : 'text-charcoal-700 dark:text-ink hover:bg-white dark:hover:bg-surface'
+                    ? 'bg-brand-800 text-white font-semibold shadow-xs'
+                    : 'text-ink hover:bg-surface'
                 }`}
               >
                 <div className="flex flex-col text-left leading-tight">
-                  <span className={`font-semibold ${isActive ? 'dark:text-white' : 'dark:text-ink'}`}>
+                  <span className={`font-semibold ${isActive ? 'text-white' : 'text-ink'}`}>
                     {lang.nativeName}
                   </span>
-                  <span className={`text-[10px] ${isActive ? 'text-forest-100 dark:text-emerald-100' : 'text-charcoal-400 dark:text-ink-muted'}`}>
+                  <span className={`text-[10px] ${isActive ? 'text-brand-100' : 'text-ink-muted'}`}>
                     {lang.name}
                   </span>
                 </div>
-                {isActive && <Check className="w-3.5 h-3.5 shrink-0" />}
+                {isActive && <Check className="w-3.5 h-3.5 shrink-0 text-lime-300" />}
               </button>
             );
           })}
@@ -87,16 +91,20 @@ export default function LanguageSelector({ variant = 'desktop' }) {
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         id="farmdex-language-selector-btn"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-sand-300/80 dark:border-line bg-sand-50/80 dark:bg-surface text-charcoal-700 dark:text-ink hover:bg-sand-100 dark:hover:bg-surface-muted transition-all text-xs font-medium shadow-2xs focus:outline-hidden focus:ring-2 focus:ring-forest-500/30 dark:focus:ring-emerald-400/30"
+        className={`h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border transition-all duration-200 text-xs font-medium cursor-pointer select-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+          isOpen
+            ? 'bg-brand-50/80 dark:bg-brand-950/80 border-brand-300 dark:border-brand-700 text-brand-900 dark:text-lime-400'
+            : 'bg-surface border-line text-ink hover:bg-surface-muted hover:border-line-strong'
+        }`}
         title={t('common.selectLanguage', 'Select Language')}
       >
-        <Globe className="w-4 h-4 text-forest-600 dark:text-emerald-400 shrink-0" />
-        <span className="font-semibold tracking-tight">
+        <Globe className="w-4 h-4 text-brand-700 dark:text-lime-400 shrink-0" />
+        <span className="font-semibold tracking-tight leading-none">
           {currentLang.nativeName}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-charcoal-400 dark:text-ink-subtle transition-transform duration-200 ${
-            isOpen ? 'rotate-180' : ''
+          className={`w-3.5 h-3.5 text-ink-subtle transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-brand-700 dark:text-lime-400' : ''
           }`}
         />
       </button>
@@ -105,51 +113,52 @@ export default function LanguageSelector({ variant = 'desktop' }) {
         <div
           role="listbox"
           aria-label={t('common.selectLanguage', 'Select Language')}
-          className="absolute right-0 z-50 mt-2 w-72 origin-top-right rounded-2xl bg-white dark:bg-surface p-2 shadow-xl dark:shadow-modal ring-1 ring-black/5 dark:ring-white/10 border border-sand-200 dark:border-line focus:outline-hidden animate-in fade-in zoom-in-95 duration-150"
+          className="fixed inset-x-3 top-16 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 z-50 sm:mt-2 w-auto sm:w-72 origin-top-right rounded-2xl bg-surface p-2 shadow-popover border border-line focus:outline-none scale-in"
         >
-          <div className="px-3 py-2 border-b border-sand-100 dark:border-line flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-charcoal-700 dark:text-ink">
-              <Globe className="w-3.5 h-3.5 text-forest-600 dark:text-emerald-400" />
+          <div className="px-3 py-2 border-b border-line flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <Globe className="w-3.5 h-3.5 text-brand-700 dark:text-lime-400" />
               <span>{t('common.selectLanguage', 'Select Language')}</span>
             </div>
-            <span className="text-[10px] text-charcoal-400 dark:text-ink-subtle uppercase tracking-wider font-mono">
-              10 Languages
+            <span className="text-[10px] text-ink-subtle uppercase tracking-wider font-mono">
+              {t('common.languagesCount', { count: LANGUAGES.length, defaultValue: `${LANGUAGES.length} Languages` })}
             </span>
           </div>
 
-          <div className="py-1 max-h-80 overflow-y-auto divide-y divide-transparent">
+          <div className="py-1 max-h-80 overflow-y-auto space-y-0.5">
             {LANGUAGES.map((lang) => {
               const isActive = (i18n.language || 'en').startsWith(lang.code);
               return (
                 <button
                   key={lang.code}
+                  type="button"
                   role="option"
                   aria-selected={isActive}
                   onClick={() => handleSelect(lang.code)}
-                  className={`w-full flex items-center justify-between px-3 py-2 my-0.5 rounded-xl text-left text-xs transition-colors ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-forest-50 dark:bg-brand-900/60 text-forest-700 dark:text-emerald-300 font-semibold dark:border dark:border-emerald-500/30'
-                      : 'text-charcoal-700 dark:text-ink hover:bg-sand-100/80 dark:hover:bg-surface-muted'
+                      ? 'bg-brand-50 dark:bg-brand-950/90 text-brand-900 dark:text-lime-400 font-semibold border border-brand-200/70 dark:border-brand-800'
+                      : 'text-ink hover:bg-surface-muted border border-transparent'
                   }`}
                 >
                   <div className="flex flex-col">
-                    <span className={`font-semibold text-sm leading-tight text-charcoal-900 ${
-                      isActive ? 'dark:text-emerald-300' : 'dark:text-ink'
+                    <span className={`font-semibold text-sm leading-tight ${
+                      isActive ? 'text-brand-900 dark:text-lime-400' : 'text-ink'
                     }`}>
                       {lang.nativeName}
                     </span>
-                    <span className={`text-[11px] text-charcoal-500 ${
-                      isActive ? 'dark:text-emerald-300/80' : 'dark:text-ink-muted'
+                    <span className={`text-[11px] ${
+                      isActive ? 'text-brand-700 dark:text-lime-300/80' : 'text-ink-muted'
                     }`}>
                       {lang.name}
                     </span>
                   </div>
                   {isActive ? (
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-forest-600 dark:bg-emerald-500 text-white text-xs shadow-xs">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-brand-800 dark:bg-lime-500 text-white dark:text-brand-950 text-xs shadow-xs">
                       <Check className="w-3.5 h-3.5" />
                     </span>
                   ) : (
-                    <span className="text-[10px] text-charcoal-400 dark:text-ink-subtle font-mono">
+                    <span className="text-[10px] text-ink-subtle font-mono">
                       {lang.code.toUpperCase()}
                     </span>
                   )}

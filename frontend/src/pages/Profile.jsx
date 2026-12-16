@@ -219,7 +219,7 @@ export default function Profile() {
               </div>
 
               <div className="flex justify-end pt-4 border-t border-line">
-                <Button type="submit" variant="lime" loading={submitting} icon={<Save className="w-4 h-4" />}>
+                <Button type="submit" variant="lime" loading={submitting} icon={<Save className="w-4 h-4" />} className="w-full sm:w-auto justify-center">
                   {t('profile.saveChanges')}
                 </Button>
               </div>

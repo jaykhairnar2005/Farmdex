@@ -82,7 +82,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-950/40 backdrop-blur-[2px] fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-950/60 backdrop-blur-[2px] fade-in"
       onMouseDown={handleBackdrop}
       role="presentation"
     >
@@ -92,8 +92,8 @@ export function Modal({
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
         className={[
-          'relative w-full bg-surface border border-line rounded-2xl shadow-modal',
-          'flex flex-col max-h-[90vh] scale-in',
+          'relative w-full bg-surface border-t sm:border border-line rounded-t-3xl sm:rounded-2xl shadow-modal',
+          'flex flex-col max-h-[92dvh] sm:max-h-[90vh] slide-up sm:scale-in',
           sizes[size] ?? sizes.md,
           className,
         ]
@@ -101,10 +101,10 @@ export function Modal({
           .join(' ')}
       >
         {(title || icon) && (
-          <header className="flex items-start justify-between gap-4 px-5 py-4 border-b border-line">
+          <header className="flex items-start justify-between gap-4 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line">
             <div className="flex items-start gap-3 min-w-0">
               {icon && (
-                <span className="w-9 h-9 shrink-0 rounded-lg bg-brand-50 text-brand-800 border border-brand-100 flex items-center justify-center [&>svg]:w-[18px] [&>svg]:h-[18px]">
+                <span className="w-9 h-9 shrink-0 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-800 dark:text-lime-400 border border-brand-100 dark:border-brand-800 flex items-center justify-center [&>svg]:w-[18px] [&>svg]:h-[18px]">
                   {icon}
                 </span>
               )}
@@ -125,10 +125,10 @@ export function Modal({
           </header>
         )}
 
-        <div className="px-5 py-5 overflow-y-auto flex-1">{children}</div>
+        <div className="px-4 sm:px-5 py-4 sm:py-5 overflow-y-auto flex-1">{children}</div>
 
         {footer && (
-          <footer className="flex items-center justify-end gap-3 px-5 py-4 border-t border-line bg-surface-muted/40">
+          <footer className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 px-4 sm:px-5 py-3 sm:py-4 border-t border-line bg-surface-muted/40">
             {footer}
           </footer>
         )}
@@ -164,7 +164,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-lg border border-line bg-surface text-ink hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-40"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center h-10 sm:h-9 px-4 text-sm font-medium rounded-xl border border-line bg-surface text-ink hover:bg-surface-muted transition-colors cursor-pointer disabled:opacity-40"
           >
             {cancelLabel}
           </button>
@@ -173,7 +173,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={loading}
             className={[
-              'inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-lg text-white border border-transparent transition-colors cursor-pointer disabled:opacity-40',
+              'flex-1 sm:flex-none inline-flex items-center justify-center h-10 sm:h-9 px-4 text-sm font-medium rounded-xl text-white border border-transparent transition-colors cursor-pointer disabled:opacity-40',
               tone === 'danger' ? 'bg-danger hover:bg-red-700' : 'bg-brand-800 hover:bg-brand-900',
             ].join(' ')}
           >

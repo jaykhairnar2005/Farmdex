@@ -173,13 +173,13 @@ export default function Farms() {
                 <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="space-y-2 text-xs">
                     {farm.size && (
-                      <div className="flex items-center justify-between bg-brand-50/70 px-3 py-1.5 rounded-md border border-brand-100">
+                      <div className="flex items-center justify-between bg-brand-50/70 dark:bg-brand-950/50 px-3 py-1.5 rounded-md border border-brand-100 dark:border-brand-800">
                         <span className="text-ink-muted">{t('modals.farm.size', 'Land size')}</span>
-                        <span className="text-brand-800 font-semibold">{t('farms.acres', { count: farm.size })}</span>
+                        <span className="text-brand-800 dark:text-lime-400 font-semibold">{t('farms.acres', { count: farm.size })}</span>
                       </div>
                     )}
                     <div className="flex items-start gap-1.5 text-ink-muted pt-1">
-                      <MapPin className="w-3.5 h-3.5 text-brand-700 mt-0.5 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-brand-700 dark:text-lime-400 mt-0.5 shrink-0" />
                       <span className="line-clamp-2">
                         {[farm.address, farm.district, farm.state, farm.pincode].filter(Boolean).join(', ') || '—'}
                       </span>

@@ -26,7 +26,7 @@ export function FormLabel({ children, required = false, htmlFor, className = '',
 }
 
 const fieldBase =
-  'w-full bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle text-sm transition-colors disabled:bg-surface-sunken disabled:text-ink-subtle';
+  'w-full bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle text-base sm:text-sm transition-colors disabled:bg-surface-sunken disabled:text-ink-subtle';
 
 export const Input = forwardRef(function Input({ className = '', invalid = false, ...props }, ref) {
   return (
@@ -34,7 +34,7 @@ export const Input = forwardRef(function Input({ className = '', invalid = false
       ref={ref}
       {...props}
       aria-invalid={invalid || undefined}
-      className={[fieldBase, 'h-9 px-3', invalid && 'border-danger', className]
+      className={[fieldBase, 'h-11 sm:h-9 px-3.5 sm:px-3', invalid && 'border-danger', className]
         .filter(Boolean)
         .join(' ')}
     />
@@ -48,7 +48,7 @@ export const Textarea = forwardRef(function Textarea({ className = '', invalid =
       rows={rows}
       {...props}
       aria-invalid={invalid || undefined}
-      className={[fieldBase, 'px-3 py-2.5 resize-y', invalid && 'border-danger', className]
+      className={[fieldBase, 'px-3.5 sm:px-3 py-3 sm:py-2.5 resize-y', invalid && 'border-danger', className]
         .filter(Boolean)
         .join(' ')}
     />
@@ -61,7 +61,7 @@ export const Select = forwardRef(function Select({ className = '', invalid = fal
       ref={ref}
       {...props}
       aria-invalid={invalid || undefined}
-      className={[fieldBase, 'h-9 px-3 pr-8 cursor-pointer', invalid && 'border-danger', className]
+      className={[fieldBase, 'h-11 sm:h-9 px-3.5 sm:px-3 pr-8 cursor-pointer', invalid && 'border-danger', className]
         .filter(Boolean)
         .join(' ')}
     >
@@ -72,7 +72,7 @@ export const Select = forwardRef(function Select({ className = '', invalid = fal
 
 export function Checkbox({ className = '', children, ...props }) {
   return (
-    <label className={['inline-flex items-center gap-2 cursor-pointer text-sm text-ink', className]
+    <label className={['inline-flex items-center gap-2.5 cursor-pointer text-sm text-ink min-h-[36px] py-1 select-none', className]
       .filter(Boolean)
       .join(' ')}>
       <input

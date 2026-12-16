@@ -10,6 +10,7 @@ import { useSocket } from '../context/SocketContext';
 import NotificationDropdown from './NotificationDropdown';
 import ThemeToggle, { MobileThemeToggle } from './ThemeToggle';
 import LanguageSelector from './LanguageSelector';
+import BottomNav from './BottomNav';
 
 /**
  * FarmDex primary navigation — refined top-nav shell with i18n & theme.
@@ -130,15 +131,15 @@ export default function Navbar() {
                   {t('nav.beta', 'PRO')}
                 </span>
               </div>
-              <span className="hidden sm:block text-[10px] text-ink-subtle font-medium -mt-0.5">Agri Commodity Exchange</span>
+              <span className="hidden sm:block text-[10px] text-ink-subtle font-medium -mt-0.5">{t('nav.tagline', 'Agri Commodity Exchange')}</span>
             </div>
           </Link>
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-1.5">{links}</nav>
 
-          {/* Right cluster: Language Selector, Theme Toggle, Notifications, Profile / Auth */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Right cluster: Language Selector, Theme Toggle, Notifications, Profile / Auth, Mobile Toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <LanguageSelector />
             <ThemeToggle />
 
@@ -150,7 +151,7 @@ export default function Navbar() {
                 <div className="relative" ref={profileRef}>
                   <button
                     onClick={() => setProfileOpen((o) => !o)}
-                    className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-xl border border-transparent hover:border-line hover:bg-surface-muted/80 transition-all cursor-pointer"
+                    className="flex items-center gap-2 pl-1 sm:pl-1.5 pr-1.5 sm:pr-2.5 py-1.5 rounded-xl border border-transparent hover:border-line hover:bg-surface-muted/80 transition-all cursor-pointer"
                     aria-label={t('nav.profileSettings', 'Profile & settings')}
                   >
                     <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center text-xs font-bold shadow-xs">
@@ -189,40 +190,40 @@ export default function Navbar() {
                     </div>
                   )}
                 </div>
-
-                {/* Mobile menu toggle */}
-                <button
-                  onClick={() => setMobileMenuOpen((o) => !o)}
-                  className="lg:hidden p-2 text-ink-muted hover:bg-surface-muted rounded-lg cursor-pointer"
-                  aria-label="Toggle menu"
-                  aria-expanded={mobileMenuOpen}
-                >
-                  {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                </button>
               </>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 text-sm font-semibold text-ink-muted hover:text-ink hover:bg-surface-muted/80 rounded-xl transition-all"
+                  className="hidden sm:inline-flex px-3 py-2 text-sm font-semibold text-ink-muted hover:text-ink hover:bg-surface-muted/80 rounded-xl transition-all"
                 >
                   {t('nav.signIn', 'Sign in')}
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center h-10 px-4.5 bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold rounded-xl transition-all shadow-sm hover:shadow-card-hover active:scale-[0.98]"
+                  className="inline-flex items-center h-9 sm:h-10 px-3.5 sm:px-4.5 bg-brand-800 hover:bg-brand-900 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm hover:shadow-card-hover active:scale-[0.98]"
                 >
                   {t('nav.getStarted', 'Get started')}
                 </Link>
               </div>
             )}
+
+            {/* Mobile menu toggle (accessible to both authenticated & guest users) */}
+            <button
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              className="lg:hidden p-2 text-ink-muted hover:bg-surface-muted rounded-xl cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors"
+              aria-label={t('nav.toggleMenu', 'Toggle menu')}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5 text-ink" /> : <Menu className="w-5 h-5 text-ink" />}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-line bg-surface fade-in">
+        <div className="lg:hidden border-t border-line bg-surface/98 backdrop-blur-md fade-in max-h-[calc(100vh-64px)] overflow-y-auto">
           <div className="px-4 pt-3 pb-3 border-b border-line space-y-3">
             <MobileThemeToggle />
             <LanguageSelector variant="mobile" />
@@ -231,7 +232,8 @@ export default function Navbar() {
             <Link to="/marketplace" className={navLinkClass('/marketplace', ['/crops'])}>
               <Store className="w-4 h-4" /> {t('nav.marketplace', 'Marketplace')}
             </Link>
-            {isAuthenticated && (
+
+            {isAuthenticated ? (
               <>
                 {user?.role === 'FARMER' && (
                   <>
@@ -252,30 +254,50 @@ export default function Navbar() {
                 <Link to="/messages" className={navLinkClass('/messages')}>
                   <MessageSquare className="w-4 h-4" /> {t('nav.messages', 'Messages')}
                   {unreadMessagesCount > 0 && (
-                    <span className="ml-1 min-w-[18px] h-[18px] px-1 bg-brand-800 text-white font-semibold rounded-full text-[10px] flex items-center justify-center">
+                    <span className="ml-1 min-w-[18px] h-[18px] px-1 bg-brand-800 dark:bg-lime-500 text-white dark:text-brand-950 font-extrabold rounded-full text-[10px] flex items-center justify-center">
                       {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
                     </span>
                   )}
                 </Link>
                 <Link to="/profile" className={navLinkClass('/profile')}>
-                  <User className="w-4 h-4" /> {t('nav.profile', 'Profile')}
+                  <User className="w-4 h-4" /> {t('nav.profile', 'Profile & Settings')}
                 </Link>
                 {user?.role === 'ADMIN' && (
                   <Link to="/admin" className={navLinkClass('/admin')}>
                     <ShieldCheck className="w-4 h-4" /> {t('nav.adminPanel', 'Admin Panel')}
                   </Link>
                 )}
-                <button
-                  onClick={logout}
-                  className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg text-danger hover:bg-danger-soft transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" /> {t('nav.signOut', 'Sign out')}
-                </button>
+                <div className="pt-2 mt-1 border-t border-line">
+                  <button
+                    onClick={logout}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 text-sm font-medium rounded-xl text-danger hover:bg-danger-soft transition-colors cursor-pointer text-left"
+                  >
+                    <LogOut className="w-4 h-4" /> {t('nav.signOut', 'Sign out')}
+                  </button>
+                </div>
               </>
+            ) : (
+              <div className="pt-2 mt-1 border-t border-line space-y-2">
+                <Link
+                  to="/login"
+                  className="flex items-center justify-center h-11 w-full text-sm font-semibold text-ink bg-surface-muted hover:bg-surface-sunken rounded-xl transition-all border border-line"
+                >
+                  {t('nav.signIn', 'Sign in')}
+                </Link>
+                <Link
+                  to="/register"
+                  className="flex items-center justify-center h-11 w-full text-sm font-semibold text-white bg-brand-800 hover:bg-brand-900 rounded-xl transition-all shadow-sm"
+                >
+                  {t('nav.registerGetStarted', 'Register / Get Started')}
+                </Link>
+              </div>
             )}
           </nav>
         </div>
       )}
+
+      {/* Thumb-friendly mobile bottom navigation */}
+      <BottomNav />
     </header>
   );
 }

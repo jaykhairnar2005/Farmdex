@@ -1,5 +1,6 @@
 import React from 'react';
 import { Package, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button, ButtonLink } from './Button';
 
 /**
@@ -75,6 +76,7 @@ export function EmptyState({ icon, title, message, action, className = '' }) {
 
 /** ErrorState — inline error message with optional retry. */
 export function ErrorState({ message, onRetry, className = '' }) {
+  const { t } = useTranslation();
   return (
     <div
       role="alert"
@@ -92,7 +94,7 @@ export function ErrorState({ message, onRetry, className = '' }) {
           onClick={onRetry}
           className="text-xs font-medium text-danger underline underline-offset-2 cursor-pointer hover:no-underline"
         >
-          Try again
+          {t('common.tryAgain', 'Try again')}
         </button>
       )}
     </div>
@@ -100,11 +102,12 @@ export function ErrorState({ message, onRetry, className = '' }) {
 }
 
 /** PageSpinner — full-page or section loading indicator. */
-export function PageSpinner({ message = 'Loading…' }) {
+export function PageSpinner({ message }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-24 text-ink-muted">
       <span className="w-8 h-8 border-2 border-brand-800 border-t-transparent rounded-full animate-spin" />
-      <span className="text-sm">{message}</span>
+      <span className="text-sm">{message || t('common.loading', 'Loading…')}</span>
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sprout, CheckCircle2, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Shared brand panel for the split-screen auth pages.
  * Features authentic farm photography with a rich forest green + lime aesthetic.
  */
 export default function AuthBrandPanel({ headline, points = [] }) {
+  const { t } = useTranslation();
   return (
     <div className="hidden lg:flex lg:w-5/12 relative overflow-hidden flex-col justify-between p-12 select-none">
       {/* Authentic farm photography */}
@@ -28,7 +30,7 @@ export default function AuthBrandPanel({ headline, points = [] }) {
           <span className="text-xl font-extrabold text-white tracking-tight font-heading">FarmDex</span>
         </Link>
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-lime-300 border border-white/20 backdrop-blur-md">
-          <Sparkles className="w-3 h-3 text-lime-400" /> Agritech Cloud
+          <Sparkles className="w-3 h-3 text-lime-400" /> {t('auth.agritechCloud', 'Agritech Cloud')}
         </span>
       </div>
 
@@ -47,9 +49,9 @@ export default function AuthBrandPanel({ headline, points = [] }) {
       </div>
 
       <div className="relative z-10 flex items-center justify-between text-xs text-brand-200/80 pt-6 border-t border-white/15">
-        <span>© {new Date().getFullYear()} FarmDex · Mandi Trading Network</span>
+        <span>© {new Date().getFullYear()} {t('nav.brand', 'FarmDex')} · {t('auth.mandiTradingNetwork', 'Mandi Trading Network')}</span>
         <span className="flex items-center gap-1.5 text-white/70">
-          <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" /> Live Settlement Node
+          <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" /> {t('auth.liveSettlementNode', 'Live Settlement Node')}
         </span>
       </div>
     </div>

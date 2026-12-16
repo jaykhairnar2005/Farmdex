@@ -25,7 +25,7 @@ export function AppLayout({ children, width = 'wide', footer = null, className =
       <Navbar />
       <main
         className={[
-          'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8',
+          'flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-8',
           widthMap[width] ?? widthMap.wide,
           className,
         ]

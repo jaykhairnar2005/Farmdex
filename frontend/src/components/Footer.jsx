@@ -31,7 +31,7 @@ export default function Footer() {
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lime-50 dark:bg-lime-950/40 border border-lime-300/60 dark:border-lime-700/60 text-xs font-semibold text-lime-800 dark:text-lime-300">
               <span className="w-2 h-2 rounded-full bg-lime-500 animate-pulse" />
-              Live Mandi Settlement Network
+              {t('footer.liveSettlementNetwork', 'Live Mandi Settlement Network')}
             </div>
           </div>
 
@@ -80,7 +80,7 @@ export default function Footer() {
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Verified Agri-Trade Platform
+              {t('footer.verifiedPlatform', 'Verified Agri-Trade Platform')}
             </span>
             <span>·</span>
             <span>{t('footer.demoDisclaimer', 'Razorpay Test Escrow')}</span>

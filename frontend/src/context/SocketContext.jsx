@@ -54,7 +54,7 @@ export function SocketProvider({ children }) {
     }
 
     // Determine backend socket URL
-    const socketUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const socketUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
     const s = io(socketUrl, {
       auth: { token },

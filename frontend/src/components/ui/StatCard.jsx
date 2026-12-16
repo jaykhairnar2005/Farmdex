@@ -20,7 +20,7 @@ export function StatCard({ label, value, icon, hint, trend, tone = 'default', cl
   return (
     <div
       className={[
-        'bg-surface border border-line rounded-2xl shadow-card p-5.5 card-lift space-y-3 relative overflow-hidden',
+        'group bg-surface border border-line rounded-2xl shadow-card p-4.5 sm:p-5.5 card-lift space-y-3 relative overflow-hidden',
         className,
       ]
         .filter(Boolean)

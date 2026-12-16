@@ -5,6 +5,7 @@ import {
   getConversationMessagesController,
   sendMessageController,
   markConversationAsReadController,
+  getChatContactsController,
 } from '../controllers/chat.controller.js';
 import { authenticateToken } from '../middleware/auth.middleware.js';
 
@@ -12,6 +13,13 @@ const router = Router();
 
 // Protect all chat endpoints with JWT Authentication
 router.use(authenticateToken);
+
+/**
+ * @route   GET /api/conversations/contacts
+ * @desc    Get discoverable trade contacts to start a conversation with
+ * @access  Private
+ */
+router.get('/contacts', getChatContactsController);
 
 /**
  * @route   GET /api/conversations

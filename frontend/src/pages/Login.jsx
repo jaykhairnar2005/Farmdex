@@ -61,7 +61,7 @@ export default function Login() {
         ]}
       />
 
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-12">
         <div className="w-full max-w-md space-y-8">
           <div className="lg:hidden">
             <Link to="/" className="flex items-center gap-2">
@@ -76,7 +76,7 @@ export default function Login() {
             <h1 className="text-2xl font-semibold text-ink">{t('auth.signInTitle')}</h1>
             <p className="mt-2 text-sm text-ink-muted">
               {t('auth.noAccount')}{' '}
-              <Link to="/register" className="text-brand-800 hover:text-brand-900 font-medium">
+              <Link to="/register" className="text-brand-800 dark:text-lime-400 hover:text-brand-900 dark:hover:text-lime-300 font-medium transition-colors">
                 {t('nav.getStarted')}
               </Link>
             </p>

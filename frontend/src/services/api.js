@@ -374,6 +374,11 @@ export async function fetchConversationsApi() {
   return response.data;
 }
 
+export async function fetchChatContactsApi(params = {}) {
+  const response = await apiClient.get('/api/conversations/contacts', { params });
+  return response.data;
+}
+
 export async function startConversationApi(recipientId) {
   const response = await apiClient.post('/api/conversations', { recipientId });
   return response.data;

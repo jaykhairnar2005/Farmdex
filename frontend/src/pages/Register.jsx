@@ -70,7 +70,7 @@ export default function Register() {
         ]}
       />
 
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-12">
         <div className="w-full max-w-lg space-y-6">
           <div className="lg:hidden">
             <Link to="/" className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export default function Register() {
             <h1 className="text-2xl font-semibold text-ink">{t('auth.signUpTitle')}</h1>
             <p className="mt-2 text-sm text-ink-muted">
               {t('auth.haveAccount')}{' '}
-              <Link to="/login" className="text-brand-800 hover:text-brand-900 font-medium">{t('nav.signIn')}</Link>
+              <Link to="/login" className="text-brand-800 dark:text-lime-400 hover:text-brand-900 dark:hover:text-lime-300 font-medium transition-colors">{t('nav.signIn')}</Link>
             </p>
           </div>
 
@@ -96,10 +96,10 @@ export default function Register() {
           {/* Role selector */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-ink">{t('auth.role')}</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { id: 'FARMER', label: t('auth.roleFarmer'), sub: t('home.roleFarmerTitle'), Icon: Tractor },
-                { id: 'BUYER', label: t('auth.roleBuyer'), sub: t('home.roleBuyerTitle'), Icon: ShoppingBag },
+                { id: 'FARMER', label: t('auth.roleFarmer'), sub: t('auth.roleFarmerSub', 'Sell harvests & manage farms'), Icon: Tractor },
+                { id: 'BUYER', label: t('auth.roleBuyer'), sub: t('auth.roleBuyerSub', 'Browse crops & buy in bulk'), Icon: ShoppingBag },
               ].map((r) => {
                 const active = selectedRole === r.id;
                 return (

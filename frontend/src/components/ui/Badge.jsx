@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * FarmDex Badge + StatusBadge
@@ -38,40 +39,41 @@ export function Badge({ colour = 'default', size = 'md', dot = false, icon, chil
   );
 }
 
-/** Maps a domain status string to a colour slug and label. */
+/** Maps a domain status string to a colour slug and translation key. */
 const offerStatusMap = {
-  PENDING:   { colour: 'warning', label: 'Pending' },
-  COUNTERED: { colour: 'purple',  label: 'Countered' },
-  ACCEPTED:  { colour: 'success', label: 'Accepted' },
-  REJECTED:  { colour: 'danger',  label: 'Declined' },
-  CANCELLED: { colour: 'default', label: 'Cancelled' },
+  PENDING:   { colour: 'warning', key: 'status.pending',   label: 'Pending' },
+  COUNTERED: { colour: 'purple',  key: 'status.countered', label: 'Countered' },
+  ACCEPTED:  { colour: 'success', key: 'status.accepted',  label: 'Accepted' },
+  REJECTED:  { colour: 'danger',  key: 'status.rejected',  label: 'Declined' },
+  CANCELLED: { colour: 'default', key: 'status.cancelled', label: 'Cancelled' },
 };
 
 const orderStatusMap = {
-  CONFIRMED:        { colour: 'success', label: 'Confirmed' },
-  PENDING:          { colour: 'warning', label: 'Pending' },
-  SHIPPED:          { colour: 'info',    label: 'Dispatched' },
-  DISPATCHED:       { colour: 'info',    label: 'Dispatched' },
-  IN_TRANSIT:       { colour: 'purple',  label: 'In Transit' },
-  OUT_FOR_DELIVERY: { colour: 'warning', label: 'Out for Delivery' },
-  DELIVERED:        { colour: 'success', label: 'Delivered' },
-  CANCELLED:        { colour: 'danger',  label: 'Cancelled' },
+  CONFIRMED:        { colour: 'success', key: 'status.confirmed',      label: 'Confirmed' },
+  PENDING:          { colour: 'warning', key: 'status.pending',        label: 'Pending' },
+  SHIPPED:          { colour: 'info',    key: 'status.shipped',        label: 'Dispatched' },
+  DISPATCHED:       { colour: 'info',    key: 'status.dispatched',     label: 'Dispatched' },
+  IN_TRANSIT:       { colour: 'purple',  key: 'status.inTransit',      label: 'In Transit' },
+  OUT_FOR_DELIVERY: { colour: 'warning', key: 'status.outForDelivery', label: 'Out for Delivery' },
+  DELIVERED:        { colour: 'success', key: 'status.delivered',      label: 'Delivered' },
+  CANCELLED:        { colour: 'danger',  key: 'status.cancelled',      label: 'Cancelled' },
 };
 
 const paymentStatusMap = {
-  SUCCESS: { colour: 'success', label: 'Paid' },
-  PENDING: { colour: 'warning', label: 'Unpaid' },
-  FAILED:  { colour: 'danger',  label: 'Failed' },
+  SUCCESS: { colour: 'success', key: 'status.paid',   label: 'Paid' },
+  PENDING: { colour: 'warning', key: 'status.unpaid', label: 'Unpaid' },
+  FAILED:  { colour: 'danger',  key: 'status.failed', label: 'Failed' },
 };
 
 const listingStatusMap = {
-  ACTIVE:   { colour: 'success', label: 'Active' },
-  INACTIVE: { colour: 'default', label: 'Inactive' },
-  SOLD_OUT: { colour: 'warning', label: 'Sold Out' },
-  ARCHIVED: { colour: 'danger',  label: 'Archived' },
+  ACTIVE:   { colour: 'success', key: 'status.active',   label: 'Active' },
+  INACTIVE: { colour: 'default', key: 'status.inactive', label: 'Inactive' },
+  SOLD_OUT: { colour: 'warning', key: 'status.soldOut',  label: 'Sold Out' },
+  ARCHIVED: { colour: 'danger',  key: 'status.archived', label: 'Archived' },
 };
 
 export function StatusBadge({ type = 'offer', status = '', size = 'md', className = '' }) {
+  const { t } = useTranslation();
   const map =
     type === 'offer'   ? offerStatusMap :
     type === 'order'   ? orderStatusMap :
@@ -81,7 +83,7 @@ export function StatusBadge({ type = 'offer', status = '', size = 'md', classNam
 
   const resolved = map[status?.toUpperCase()];
   const colour = resolved?.colour ?? 'default';
-  const label  = resolved?.label  ?? status;
+  const label  = resolved ? t(resolved.key, resolved.label) : status;
 
   return <Badge colour={colour} size={size} className={className}>{label}</Badge>;
 }
