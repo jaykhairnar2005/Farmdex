@@ -53,8 +53,13 @@ export function SocketProvider({ children }) {
       return;
     }
 
-    // Determine backend socket URL
-    const socketUrl = import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    // Determine backend socket URL (prefer VITE_SOCKET_URL, fall back to VITE_BACKEND_URL / VITE_API_URL / localhost)
+    const rawSocketUrl =
+      import.meta.env.VITE_SOCKET_URL ||
+      import.meta.env.VITE_BACKEND_URL ||
+      import.meta.env.VITE_API_URL ||
+      'http://localhost:5000';
+    const socketUrl = rawSocketUrl.replace(/\/+$/, '');
 
     const s = io(socketUrl, {
       auth: { token },

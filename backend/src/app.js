@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import { corsOptions } from './config/cors.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import profileRoutes from './routes/profile.routes.js';
@@ -23,17 +24,16 @@ dotenv.config();
 
 const app = express();
 
+// Trust single reverse-proxy hop (Render) in production so rate-limit uses real client IPs
+if (process.env.RENDER || process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // Security Middlewares
 app.use(helmet());
 
-// CORS Configuration
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
-app.use(
-  cors({
-    origin: allowedOrigin,
-    credentials: true,
-  })
-);
+// CORS Configuration (shared allowlist for Vercel production & localhost)
+app.use(cors(corsOptions));
 
 // Global Rate Limiting
 // Production: 100 requests per 15 minutes

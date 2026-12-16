@@ -7,19 +7,15 @@ import { checkDatabaseConnection } from './config/db.js';
 dotenv.config();
 
 import { initSocketServer } from './socket/index.js';
+import { corsOptions } from './config/cors.js';
 
 const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 const server = http.createServer(app);
 
-// Initialize Socket.IO server
+// Initialize Socket.IO server using shared CORS allowlist
 const io = new Server(server, {
-  cors: {
-    origin: CLIENT_URL,
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
-    credentials: true,
-  },
+  cors: corsOptions,
 });
 
 // Initialize Socket.IO with JWT Authentication & Handlers
