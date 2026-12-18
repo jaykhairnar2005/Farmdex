@@ -11,3 +11,4 @@ export { ToastProvider, useToast } from './Toast';
 export { Tooltip } from './Tooltip';
 export { StatCard } from './StatCard';
 export { PageHeader } from './PageHeader';
+export { BlurText, AnimatedContent, Magnet } from './Motion';

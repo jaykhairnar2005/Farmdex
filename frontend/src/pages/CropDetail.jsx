@@ -199,13 +199,19 @@ export default function CropDetail() {
           <div className="space-y-6">
             <div>
               <div className="flex items-center gap-2 mb-2.5 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-lime-400 border border-brand-200/50">
-                  <ShieldCheck className="w-3.5 h-3.5 text-success" /> {t('cropDetail.verifiedFarmSource', 'Verified Farm Source')}
-                </span>
+                {farmer?.verificationStatus === 'VERIFIED' ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-success-soft text-success border border-success-edge">
+                    <ShieldCheck className="w-3.5 h-3.5" /> {t('cropDetail.verifiedFarmSource', 'Verified Farm Source')}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-muted text-ink-muted border border-line">
+                    <Tractor className="w-3.5 h-3.5" /> {t('cropDetail.registeredFarm', 'Registered Farm Plot')}
+                  </span>
+                )}
                 <span className="text-xs text-ink-subtle">•</span>
                 <span className="text-xs text-ink-muted">{t('cropDetail.listedOn', { date: listing.createdAt ? formatDate(listing.createdAt, lng) : t('cropDetail.recently', 'Recently') })}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-heading">{listing.cropName}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight font-heading">{listing.cropName}</h1>
             </div>
 
             {/* Pricing card */}
@@ -273,19 +279,25 @@ export default function CropDetail() {
             <Card className="p-6 space-y-4 rounded-2xl border border-line shadow-card">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 bg-brand-800 text-white rounded-xl flex items-center justify-center text-base font-bold shadow-sm">
+                  <div className="w-11 h-11 bg-brand-800 text-white rounded-xl flex items-center justify-center text-base font-bold shadow-xs shrink-0">
                     {farmer?.user?.name?.charAt(0)?.toUpperCase() || 'F'}
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-ink truncate font-heading">{farmer?.user?.name || farmer?.farmName}</h4>
                     <p className="text-xs text-ink-muted truncate">
-                      {[farmer?.district, farmer?.state].filter(Boolean).join(', ') || t('cropDetail.verifiedSeller', 'Verified Agricultural Producer')}
+                      {[farmer?.district, farmer?.state].filter(Boolean).join(', ') || t('cropDetail.registeredProducer', 'Registered Agricultural Producer')}
                     </p>
                   </div>
                 </div>
-                <Badge colour="success" icon={<ShieldCheck className="w-3.5 h-3.5" />}>
-                  {farmer?.verificationStatus || t('status.verified', 'VERIFIED')}
-                </Badge>
+                {farmer?.verificationStatus === 'VERIFIED' ? (
+                  <Badge colour="success" icon={<ShieldCheck className="w-3.5 h-3.5" />}>
+                    {t('status.verified', 'VERIFIED')}
+                  </Badge>
+                ) : (
+                  <Badge colour="warning">
+                    {t(`status.${(farmer?.verificationStatus || 'PENDING').toLowerCase()}`, farmer?.verificationStatus || 'PENDING')}
+                  </Badge>
+                )}
               </div>
 
               <div className="pt-4 border-t border-line space-y-3">

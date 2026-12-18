@@ -10,27 +10,24 @@ export default function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="bg-surface border-t border-line mt-20 relative overflow-hidden">
-      {/* Decorative top accent line */}
-      <div className="h-1 bg-gradient-to-r from-brand-800 via-lime-500 to-brand-600" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 pb-12 border-b border-line">
+    <footer className="bg-surface border-t-2 border-brand-800 dark:border-lime-500/60 mt-16 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 pb-10 border-b border-line">
           {/* Brand & mission */}
           <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-brand-700 to-brand-900 rounded-xl flex items-center justify-center shadow-sm">
-                <Sprout className="w-5.5 h-5.5 text-lime-400" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 bg-brand-800 dark:bg-brand-700 rounded-lg flex items-center justify-center shadow-xs">
+                <Sprout className="w-5 h-5 text-lime-400" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-ink">
-                Farm<span className="text-lime-600 dark:text-lime-400">Dex</span>
+              <span className="text-xl font-bold tracking-tight text-ink font-heading">
+                Farm<span className="text-brand-700 dark:text-lime-400">Dex</span>
               </span>
             </div>
             <p className="text-sm text-ink-muted leading-relaxed max-w-sm">
               {t('footer.description', 'A direct agricultural marketplace. Farmers list harvests, buyers negotiate fair prices, and every order is tracked from dispatch to delivery.')}
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lime-50 dark:bg-lime-950/40 border border-lime-300/60 dark:border-lime-700/60 text-xs font-semibold text-lime-800 dark:text-lime-300">
-              <span className="w-2 h-2 rounded-full bg-lime-500 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-lime-50 dark:bg-lime-950/50 border border-lime-300/60 dark:border-lime-700/60 text-xs font-semibold text-lime-800 dark:text-lime-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-lime-600 dark:bg-lime-400" />
               {t('footer.liveSettlementNetwork', 'Live Mandi Settlement Network')}
             </div>
           </div>
@@ -56,7 +53,7 @@ export default function Footer() {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-ink-muted">
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-surface-muted/50 border border-line">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" />
                 <span className="text-xs font-medium leading-snug">{t('footer.directListings', 'Direct farmer listings')}</span>
               </div>
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-surface-muted/50 border border-line">

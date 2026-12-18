@@ -237,7 +237,7 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
                 <span className="text-base font-extrabold tracking-tight">
                   Razorpay <span className="text-sky-300 font-semibold text-xs tracking-normal">PAY</span>
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-soft0/20 text-amber-300 border border-amber-400/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
                   TEST MODE
                 </span>
               </div>
@@ -263,11 +263,11 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
           <div className="p-4 rounded-xl bg-surface-muted border border-line flex items-center justify-between">
             <div className="space-y-0.5">
               <span className="text-[10px] text-ink-muted font-mono block">Order Reference</span>
-              <span className="text-xs font-mono font-bold text-brand-800">
+              <span className="text-xs font-mono font-bold text-brand-800 dark:text-lime-400">
                 #{order.id.slice(0, 13).toUpperCase()}
               </span>
               <p className="text-xs text-ink flex items-center gap-1 font-medium mt-0.5">
-                <Sprout className="w-3.5 h-3.5 text-brand-800" />
+                <Sprout className="w-3.5 h-3.5 text-brand-800 dark:text-lime-400" />
                 {listing?.cropName || 'Agricultural Produce'}
               </p>
             </div>
@@ -282,8 +282,8 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
           </div>
 
           {/* Simulation Disclaimer Banner */}
-          <div className="p-3 rounded-xl bg-warning-soft border border-warning-edge text-amber-800 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+          <div className="p-3 rounded-xl bg-warning-soft border border-warning-edge text-warning text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{t('modals.razorpay.secureNotice')}</span>
           </div>
           {stage === 'SUCCESS' && (
@@ -356,7 +356,7 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
                   <div
                     className={`p-2 rounded-lg mt-0.5 ${
                       selectedScenario === 'SUCCESS'
-                        ? 'bg-brand-100 text-brand-800'
+                        ? 'bg-brand-100 dark:bg-brand-900/60 text-brand-800 dark:text-lime-400'
                         : 'bg-surface-sunken text-ink-muted'
                     }`}
                   >
@@ -367,7 +367,7 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
                       <span className="text-xs font-bold text-ink">
                         Standard Razorpay Test Payment (Success)
                       </span>
-                      <span className="text-[10px] font-mono text-brand-800 bg-brand-50 px-1.5 py-0.2 rounded border border-brand-200">
+                      <span className="text-[10px] font-mono text-brand-800 dark:text-lime-400 bg-brand-50 dark:bg-brand-950/60 px-1.5 py-0.5 rounded border border-brand-200 dark:border-brand-800">
                         Valid HMAC
                       </span>
                     </div>
@@ -422,7 +422,7 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
                   <div
                     className={`p-2 rounded-lg mt-0.5 ${
                       selectedScenario === 'GATEWAY_ERROR'
-                        ? 'bg-red-100 text-danger'
+                        ? 'bg-danger-soft text-danger'
                         : 'bg-surface-sunken text-ink-muted'
                     }`}
                   >
@@ -446,7 +446,7 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
 
               {/* Informational Security Notice */}
               <div className="p-3 bg-surface-muted border border-line rounded-xl flex items-center gap-2.5 text-xs text-ink-muted">
-                <ShieldCheck className="w-4 h-4 text-brand-800 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-brand-800 dark:text-lime-400 shrink-0" />
                 <span>
                   Rule: Server uses constant-time HMAC comparison before marking orders PAID.
                 </span>
@@ -455,13 +455,13 @@ export default function RazorpayModal({ isOpen, onClose, order, onSuccess }) {
           )}
         </div>
 
-        {/* Modal Footer Actions */}
+        {/* Sticky Modal Footer Actions */}
         {stage !== 'SUCCESS' && (
-          <div className="p-4 border-t border-line bg-surface-muted flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="shrink-0 sticky bottom-0 p-4 border-t border-line bg-surface-muted/90 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3">
             <button
               onClick={handleOpenOfficialRazorpay}
               disabled={loading}
-              className="text-xs text-ink-muted hover:text-brand-800 font-medium flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+              className="text-xs text-ink-muted hover:text-brand-800 dark:hover:text-lime-400 font-medium flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
               title="Open Razorpay popup if you have official test keys configured"
             >
               <span>Try Official Razorpay Popup</span>

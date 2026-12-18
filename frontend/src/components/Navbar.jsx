@@ -32,21 +32,28 @@ export default function Navbar() {
     setProfileOpen(false);
   }, [location.pathname]);
 
-  // Close profile popover on outside click
+  // Close profile popover on outside click or Escape
   useEffect(() => {
     function onClick(e) {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
     }
+    function onKeyDown(e) {
+      if (e.key === 'Escape') setProfileOpen(false);
+    }
     document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const navLinkClass = (path, extraPaths = []) => {
     const active = isActive(path) || extraPaths.some((p) => location.pathname.startsWith(p));
     return [
-      'relative inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-xl transition-all duration-200',
+      'relative inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150',
       active
-        ? 'text-brand-900 dark:text-lime-400 bg-brand-100/70 dark:bg-brand-950/80 font-semibold shadow-xs'
+        ? 'text-brand-900 dark:text-lime-400 bg-brand-100/75 dark:bg-brand-950/80 font-semibold'
         : 'text-ink-muted hover:text-ink hover:bg-surface-muted/80',
     ].join(' ');
   };
@@ -115,23 +122,21 @@ export default function Navbar() {
   return (
     <header className="glass-panel border-b border-line/80 sticky top-0 z-40 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18">
+        <div className="flex items-center justify-between h-16">
           {/* Brand */}
-          <Link to="/" className="flex items-center gap-3 shrink-0 group">
-            <div className="relative w-10 h-10 bg-gradient-to-br from-brand-700 to-brand-900 rounded-xl flex items-center justify-center shadow-md shadow-brand-900/15 group-hover:scale-105 transition-transform duration-200">
-              <Sprout className="w-5.5 h-5.5 text-lime-400 group-hover:rotate-12 transition-transform duration-300" />
-              <span className="w-2 h-2 rounded-full bg-lime-400 absolute -top-0.5 -right-0.5 ring-2 ring-surface animate-pulse" />
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <div className="w-9 h-9 bg-brand-800 dark:bg-brand-700 rounded-lg flex items-center justify-center border border-brand-900/20 dark:border-brand-600/40 shadow-xs transition-colors">
+              <Sprout className="w-5 h-5 text-lime-400" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-xl font-bold tracking-tight text-ink group-hover:text-brand-800 transition-colors">
-                  Farm<span className="text-lime-600 dark:text-lime-400">Dex</span>
-                </span>
-                <span className="text-[10px] tracking-wider uppercase font-bold text-brand-800 dark:text-brand-300 bg-brand-100/80 dark:bg-brand-950 px-1.5 py-0.5 rounded-full border border-brand-200 dark:border-brand-800/80">
-                  {t('nav.beta', 'PRO')}
+                <span className="text-lg sm:text-xl font-bold tracking-tight text-ink font-heading">
+                  Farm<span className="text-brand-700 dark:text-lime-400">Dex</span>
                 </span>
               </div>
-              <span className="hidden sm:block text-[10px] text-ink-subtle font-medium -mt-0.5">{t('nav.tagline', 'Agri Commodity Exchange')}</span>
+              <span className="hidden sm:block text-[10px] text-ink-subtle font-medium -mt-0.5 tracking-wide uppercase">
+                {t('nav.tagline', 'Agri Commodity Exchange')}
+              </span>
             </div>
           </Link>
 
@@ -151,26 +156,26 @@ export default function Navbar() {
                 <div className="relative" ref={profileRef}>
                   <button
                     onClick={() => setProfileOpen((o) => !o)}
-                    className="flex items-center gap-2 pl-1 sm:pl-1.5 pr-1.5 sm:pr-2.5 py-1.5 rounded-xl border border-transparent hover:border-line hover:bg-surface-muted/80 transition-all cursor-pointer"
+                    className="flex items-center gap-2 pl-1 sm:pl-1.5 pr-1.5 sm:pr-2.5 py-1 rounded-lg border border-transparent hover:border-line hover:bg-surface-muted/80 transition-colors cursor-pointer"
                     aria-label={t('nav.profileSettings', 'Profile & settings')}
                   >
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+                    <div className="w-8 h-8 rounded-lg bg-brand-800 text-white flex items-center justify-center text-xs font-bold">
                       {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
                     <span className="hidden md:block text-left leading-tight">
                       <span className="block text-sm font-semibold text-ink truncate max-w-[120px]">{user?.name}</span>
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-surface-muted text-brand-800 dark:text-brand-300 border border-line">
+                      <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-muted text-brand-800 dark:text-lime-400 border border-line">
                         {user?.role}
                       </span>
                     </span>
                   </button>
 
                   {profileOpen && (
-                    <div className="absolute right-0 mt-2 w-60 bg-surface border border-line rounded-2xl shadow-popover overflow-hidden scale-in z-50">
-                      <div className="px-4 py-3.5 border-b border-line bg-surface-muted/30">
-                        <div className="flex items-center gap-2 mb-1">
+                    <div className="absolute right-0 mt-2 w-60 bg-surface border border-line rounded-xl shadow-popover overflow-hidden scale-in z-50">
+                      <div className="px-4 py-3 border-b border-line bg-surface-muted/40">
+                        <div className="flex items-center justify-between gap-2 mb-1">
                           <p className="text-sm font-bold text-ink truncate">{user?.name}</p>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-lime-400 border border-brand-200 dark:border-brand-800 shrink-0">
                             {user?.role}
                           </span>
                         </div>
@@ -178,7 +183,7 @@ export default function Navbar() {
                       </div>
                       <div className="p-1.5 space-y-0.5">
                         <Link to="/profile" className="flex items-center gap-2.5 px-3 py-2 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink rounded-lg transition-colors">
-                          <User className="w-4 h-4 text-brand-700" /> {t('nav.profileSettings', 'Profile & settings')}
+                          <User className="w-4 h-4 text-brand-700 dark:text-lime-400" /> {t('nav.profileSettings', 'Profile & settings')}
                         </Link>
                         <button
                           onClick={logout}

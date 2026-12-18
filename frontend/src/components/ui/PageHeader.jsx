@@ -31,13 +31,13 @@ export function PageHeader({ eyebrow, title, subtitle, icon, breadcrumbs, action
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3 sm:gap-4 min-w-0">
           {icon && (
-            <span className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 text-brand-800 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60 flex items-center justify-center [&>svg]:w-5 sm:[&>svg]:w-6 [&>svg]:h-5 sm:[&>svg]:h-6 shadow-sm">
+            <span className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-lime-400 border border-brand-200/80 dark:border-brand-800/80 flex items-center justify-center [&>svg]:w-5 sm:[&>svg]:w-5.5 [&>svg]:h-5 sm:[&>svg]:h-5.5">
               {icon}
             </span>
           )}
           <div className="min-w-0">
             {eyebrow && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-lime-100/80 dark:bg-lime-950/60 border border-lime-300/60 dark:border-lime-700/60 text-[10px] sm:text-[11px] font-semibold tracking-wider text-lime-800 dark:text-lime-300 mb-1.5 uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-lime-100/80 dark:bg-lime-950/60 border border-lime-300/60 dark:border-lime-700/60 text-[10px] sm:text-[11px] font-semibold tracking-wider text-lime-800 dark:text-lime-300 mb-1.5 uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-lime-600 dark:bg-lime-400" />
                 {eyebrow}
               </div>

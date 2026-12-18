@@ -135,19 +135,19 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
         );
       case 'IN_TRANSIT':
         return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60 flex items-center gap-1">
             <Navigation className="w-3 h-3" /> {t('modals.deliveryTracking.steps.inTransit')}
           </span>
         );
       case 'DISPATCHED':
         return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-info-soft text-info border border-blue-200 flex items-center gap-1">
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-info-soft text-info border border-info-edge flex items-center gap-1">
             <Truck className="w-3 h-3" /> {t('modals.deliveryTracking.steps.dispatched')}
           </span>
         );
       case 'PREPARING':
         return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60 flex items-center gap-1">
             <Package className="w-3 h-3" /> {t('modals.deliveryTracking.steps.preparing')}
           </span>
         );
@@ -162,11 +162,11 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs fade-in">
-      <div className="relative w-full max-w-2xl bg-surface border border-line rounded-2xl shadow-modal overflow-hidden flex flex-col max-h-[92vh] text-ink">
+      <div className="relative w-full max-w-2xl bg-surface border border-line rounded-xl shadow-modal overflow-hidden flex flex-col max-h-[92vh] text-ink">
         {/* Header */}
-        <div className="p-5 border-b border-line bg-surface-muted/70 flex items-center justify-between">
+        <div className="shrink-0 p-5 border-b border-line bg-surface-muted/70 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 text-brand-800 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/70 border border-brand-200/70 dark:border-brand-800 text-brand-800 dark:text-lime-400 flex items-center justify-center">
               <Truck className="w-5 h-5" />
             </div>
             <div>
@@ -240,7 +240,7 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
                 {/* Estimated Delivery */}
                 <div className="space-y-1">
                   <span className="text-[10px] text-ink-muted font-mono block">{t('modals.dispatch.estimatedDelivery')}</span>
-                  <span className="text-brand-800 font-semibold block text-xs">
+                  <span className="text-brand-800 dark:text-lime-400 font-semibold block text-xs">
                     {delivery?.estimatedDelivery
                       ? formatDate(delivery.estimatedDelivery, i18n.language)
                       : t('status.pending')}
@@ -259,7 +259,7 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
               {/* Visual Stepped Timeline */}
               <div className="space-y-3">
                 <h4 className="text-xs font-semibold text-ink uppercase tracking-wider flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-brand-800" />
+                  <Clock className="w-3.5 h-3.5 text-brand-800 dark:text-lime-400" />
                   Consignment Milestone Progression
                 </h4>
 
@@ -283,9 +283,9 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
                         <div
                           className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-all shadow-card ${
                             isCurrent
-                              ? 'bg-brand-800 text-white ring-4 ring-brand-100'
+                              ? 'bg-brand-800 text-white ring-4 ring-brand-100 dark:ring-brand-900'
                               : isDone
-                              ? 'bg-brand-100 border border-brand-200 text-brand-800'
+                              ? 'bg-brand-100 dark:bg-brand-900/70 border border-brand-200 dark:border-brand-700 text-brand-800 dark:text-lime-400'
                               : 'bg-surface border border-line text-ink-subtle'
                           }`}
                         >
@@ -384,10 +384,10 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
 
               {/* Status Update Action Box (FARMER: PREPARING/DISPATCHED only; ADMIN: all statuses) */}
               {((isFarmerUser && ['PENDING', 'PREPARING'].includes(delivery?.status)) || isAdmin) && (
-                <div className="p-4 rounded-xl bg-brand-50/50 border border-brand-200 space-y-3">
-                  <div className="flex items-center justify-between border-b border-brand-100 pb-2">
+                <div className="p-4 rounded-xl bg-brand-50/50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 space-y-3">
+                  <div className="flex items-center justify-between border-b border-brand-100 dark:border-brand-800 pb-2">
                     <div className="flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-brand-800" />
+                      <Truck className="w-4 h-4 text-brand-800 dark:text-lime-400" />
                       <span className="text-xs font-bold text-ink">
                         {isAdmin ? 'Administrator Transit Control & Correction' : 'Seller Farm Dispatch Control'}
                       </span>
@@ -490,18 +490,18 @@ export default function DeliveryTrackingModal({ isOpen, onClose, orderId, isFarm
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-line bg-surface-muted/70 flex items-center justify-between">
+        {/* Sticky Footer */}
+        <div className="shrink-0 sticky bottom-0 p-4 border-t border-line bg-surface-muted/90 backdrop-blur-sm flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-ink-muted">
-            <ShieldCheck className="w-4 h-4 text-brand-800" />
-            <span>FarmDex Verified Agricultural Logistics</span>
+            <ShieldCheck className="w-4 h-4 text-brand-800 dark:text-lime-400" />
+            <span>{t('footer.verifiedPlatform', 'FarmDex Verified Agricultural Logistics')}</span>
           </div>
 
           <button
             onClick={onClose}
             className="px-5 py-2 bg-surface hover:bg-surface-sunken text-ink border border-line text-xs font-semibold rounded-lg transition-colors cursor-pointer"
           >
-            Close
+            {t('common.close', 'Close')}
           </button>
         </div>
       </div>

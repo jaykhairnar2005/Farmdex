@@ -20,18 +20,18 @@ export function StatCard({ label, value, icon, hint, trend, tone = 'default', cl
   return (
     <div
       className={[
-        'group bg-surface border border-line rounded-2xl shadow-card p-4.5 sm:p-5.5 card-lift space-y-3 relative overflow-hidden',
+        'group bg-surface border border-line rounded-xl shadow-card p-4 sm:p-5 space-y-2.5 relative overflow-hidden',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">{label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted line-clamp-1">{label}</span>
         {icon && (
           <span
             className={[
-              'w-10 h-10 rounded-xl border flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 shadow-sm transition-transform duration-200 group-hover:scale-110',
+              'w-9 h-9 rounded-lg border flex items-center justify-center [&>svg]:w-4.5 [&>svg]:h-4.5 shrink-0 transition-colors',
               toneStyles[tone] ?? toneStyles.default,
             ].join(' ')}
           >
@@ -39,12 +39,12 @@ export function StatCard({ label, value, icon, hint, trend, tone = 'default', cl
           </span>
         )}
       </div>
-      <div className="flex items-baseline justify-between gap-2">
-        <div className="text-2xl sm:text-3xl font-bold text-ink tracking-tight tabular-nums">{value}</div>
+      <div className="flex items-baseline justify-between gap-2 flex-wrap">
+        <div className="text-xl sm:text-2xl font-bold text-ink tracking-tight tabular-nums font-heading">{value}</div>
         {trend && (
           <span
             className={[
-              'inline-flex items-center gap-0.5 text-xs font-semibold px-2 py-0.5 rounded-full border',
+              'inline-flex items-center gap-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-md border',
               trend.positive
                 ? 'bg-success-soft text-success border-success-edge'
                 : 'bg-danger-soft text-danger border-danger-edge',

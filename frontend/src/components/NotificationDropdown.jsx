@@ -122,21 +122,21 @@ export default function NotificationDropdown() {
       case 'NEW_OFFER':
         return <Handshake className="w-4 h-4 text-warning" />;
       case 'OFFER_ACCEPTED':
-        return <CheckCircle2 className="w-4 h-4 text-brand-800" />;
+        return <CheckCircle2 className="w-4 h-4 text-brand-800 dark:text-lime-400" />;
       case 'OFFER_REJECTED':
         return <XCircle className="w-4 h-4 text-danger" />;
       case 'COUNTER_OFFER':
-        return <RefreshCw className="w-4 h-4 text-purple-600" />;
+        return <RefreshCw className="w-4 h-4 text-purple-600 dark:text-purple-400" />;
       case 'ORDER_CONFIRMED':
         return <ShoppingBag className="w-4 h-4 text-info" />;
       case 'PAYMENT_SUCCESS':
-        return <CreditCard className="w-4 h-4 text-brand-800" />;
+        return <CreditCard className="w-4 h-4 text-brand-800 dark:text-lime-400" />;
       case 'ORDER_SHIPPED':
-        return <Truck className="w-4 h-4 text-indigo-600" />;
+        return <Truck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />;
       case 'ORDER_DELIVERED':
-        return <PackageCheck className="w-4 h-4 text-brand-800" />;
+        return <PackageCheck className="w-4 h-4 text-brand-800 dark:text-lime-400" />;
       case 'NEW_MESSAGE':
-        return <MessageSquare className="w-4 h-4 text-brand-800" />;
+        return <MessageSquare className="w-4 h-4 text-brand-800 dark:text-lime-400" />;
       default:
         return <Bell className="w-4 h-4 text-ink-subtle" />;
     }
@@ -160,13 +160,13 @@ export default function NotificationDropdown() {
 
       {/* Dropdown Popover */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-24px)] bg-surface border border-line rounded-2xl shadow-modal z-50 overflow-hidden flex flex-col fade-in">
+        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-24px)] bg-surface border border-line rounded-xl shadow-popover z-50 overflow-hidden flex flex-col fade-in">
           {/* Header */}
           <div className="px-4 py-3 border-b border-line flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-ink">{t('modals.notifications.title')}</span>
               {unreadNotificationsCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 text-[11px] font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-lime-400 border border-brand-200/60 dark:border-brand-800 text-[11px] font-semibold">
                   {t('modals.notifications.newBadge', { count: unreadNotificationsCount })}
                 </span>
               )}
@@ -175,7 +175,7 @@ export default function NotificationDropdown() {
             {unreadNotificationsCount > 0 && (
               <button
                 onClick={handleMarkAllAsRead}
-                className="text-xs text-brand-800 hover:text-brand-800 font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-xs text-brand-800 dark:text-lime-400 hover:underline font-medium flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 <span>{t('modals.notifications.markAllRead')}</span>
@@ -208,7 +208,7 @@ export default function NotificationDropdown() {
                   className={`px-4 py-3 transition-colors flex items-start gap-3 cursor-pointer ${
                     notif.isRead
                       ? 'hover:bg-surface-muted'
-                      : 'bg-brand-50/50 hover:bg-brand-50'
+                      : 'bg-brand-50/50 dark:bg-brand-950/40 hover:bg-brand-50 dark:hover:bg-brand-950/70'
                   }`}
                 >
                   <div className="p-2 bg-surface-sunken rounded-lg flex-shrink-0 mt-0.5">
@@ -231,8 +231,8 @@ export default function NotificationDropdown() {
                   {!notif.isRead && (
                     <button
                       onClick={(e) => handleMarkAsRead(notif.id, e)}
-                      title="Mark as read"
-                      className="text-ink-subtle hover:text-brand-800 p-1 flex-shrink-0"
+                      title={t('modals.notifications.markRead', 'Mark as read')}
+                      className="text-ink-subtle hover:text-brand-800 dark:hover:text-lime-400 p-1 flex-shrink-0 cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>

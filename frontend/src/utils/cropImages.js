@@ -50,6 +50,27 @@ export const CATEGORY_IMAGE_MAP = {
 export const DEFAULT_FARM_HERO_IMAGE = 'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=1200&q=80';
 export const DEFAULT_CROP_IMAGE = 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80';
 
+export const FARM_HERO_IMAGES = [
+  'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1200&q=80', // Green farmland rows
+  'https://images.unsplash.com/photo-1536657464919-892534f60d6e?auto=format&fit=crop&w=1200&q=80', // Lush paddy fields
+  'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80', // Golden harvest field
+  'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=1200&q=80', // Cultivated crop rows
+];
+
+export function getFarmImageUrl(farm = {}, index = 0) {
+  const hint = `${farm?.name || ''} ${farm?.district || ''} ${farm?.state || ''}`.toLowerCase();
+  if (hint.includes('paddy') || hint.includes('rice') || hint.includes('kerala') || hint.includes('bengal')) {
+    return FARM_HERO_IMAGES[1];
+  }
+  if (hint.includes('wheat') || hint.includes('punjab') || hint.includes('haryana') || hint.includes('madhya')) {
+    return FARM_HERO_IMAGES[2];
+  }
+  if (hint.includes('orchard') || hint.includes('nashik') || hint.includes('organic')) {
+    return FARM_HERO_IMAGES[3];
+  }
+  return FARM_HERO_IMAGES[Math.abs(index) % FARM_HERO_IMAGES.length] || DEFAULT_FARM_HERO_IMAGE;
+}
+
 /**
  * Returns a high-res authentic image URL for a crop listing.
  * Checks existing imageUrl first, then checks crop name keyword, then category name, then default.

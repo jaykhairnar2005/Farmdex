@@ -9,12 +9,12 @@ import {
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid
 } from 'recharts';
-import { Card, CardHeader, CardBody, StatCard, Badge, StatusBadge, Button, ButtonLink } from '../ui';
+import { Card, CardHeader, CardBody, StatCard, StatusBadge, ButtonLink } from '../ui';
 import {
   fetchMyCropListingsApi, fetchFarmerOffersApi, fetchFarmerOrdersApi
 } from '../../services/api';
 import { formatCurrency, formatNumber, formatDate } from '../../utils/formatters';
-import { getCropImageUrl, handleImageFallback } from '../../utils/cropImages';
+import { getCropImageUrl, handleImageFallback, DEFAULT_FARM_HERO_IMAGE } from '../../utils/cropImages';
 
 export default function FarmerDashboard({ user }) {
   const { t, i18n } = useTranslation();
@@ -58,31 +58,42 @@ export default function FarmerDashboard({ user }) {
   const activeListings = listings.filter((l) => l.status === 'ACTIVE');
   const inTransitOrders = orders.filter((o) => ['CONFIRMED', 'SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(o.status));
 
-  // Analytics chart data (Monthly Trade Activity derived from actual orders or representative seasonal months)
-  const chartData = [
-    { month: 'Jun', volume: 18, revenue: 24000 },
-    { month: 'Jul', volume: 32, revenue: 45000 },
-    { month: 'Aug', volume: 45, revenue: 68000 },
-    { month: 'Sep', volume: 62, revenue: 94000 },
-    { month: 'Oct', volume: 85, revenue: 142000 },
-    { month: 'Nov', volume: Math.max(110, Math.round(totalRevenue / 1000)), revenue: Math.max(185000, Math.round(totalRevenue)) },
-  ];
+  // Real order settlement chart grouped chronologically from verified API orders
+  const chartData = React.useMemo(() => {
+    if (!orders || orders.length === 0) return [];
+    const grouped = new Map();
+    const sorted = [...orders].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    for (const ord of sorted) {
+      const label = formatDate(ord.createdAt, lng, { day: 'numeric', month: 'short' }) || '—';
+      const prev = grouped.get(label) || { date: label, revenue: 0, count: 0 };
+      grouped.set(label, {
+        date: label,
+        revenue: Math.round((prev.revenue + (parseFloat(ord.totalAmount) || 0)) * 100) / 100,
+        count: prev.count + 1,
+      });
+    }
+    return Array.from(grouped.values());
+  }, [orders, lng]);
 
   return (
-    <div className="space-y-8 fade-in">
-      {/* Executive Welcome & Market Pulse */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950 text-white p-7 sm:p-9 shadow-xl border border-brand-700/50">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-lime-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="space-y-7 fade-in">
+      {/* Executive Welcome & Trade Station */}
+      <div className="relative overflow-hidden rounded-xl bg-brand-900 text-white p-6 sm:p-8 border border-brand-800 shadow-card">
+        <div
+          className="absolute inset-0 bg-center bg-cover opacity-15"
+          style={{ backgroundImage: `url('${DEFAULT_FARM_HERO_IMAGE}')` }}
+          aria-hidden="true"
+        />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/20 border border-lime-400/30 text-lime-300 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" />
-              {t('farmerDash.badge', 'Farmer Trade Station • Active Mandi Rates')}
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-lime-400" />
+              {t('farmerDash.badge', 'Farmer Trade Station')}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-heading">
               {t('home.welcomeBack', { name: user?.name?.split(' ')[0] || 'Farmer' })}
             </h1>
-            <p className="text-brand-100/80 text-sm sm:text-base leading-relaxed">
+            <p className="text-brand-100/90 text-sm sm:text-base leading-relaxed">
               {t('farmerDash.subtitle', 'Monitor your crop inventory, review wholesale trade offers, and track outgoing carrier consignments in real time.')}
             </p>
           </div>
@@ -92,7 +103,7 @@ export default function FarmerDashboard({ user }) {
               to="/my-listings"
               variant="lime"
               size="lg"
-              icon={<Sprout className="w-5 h-5" />}
+              icon={<Sprout className="w-4.5 h-4.5" />}
               className="w-full sm:w-auto justify-center"
             >
               {t('myListings.listNew', 'List Harvest')}
@@ -101,8 +112,8 @@ export default function FarmerDashboard({ user }) {
               to="/farms"
               variant="secondary"
               size="lg"
-              icon={<Tractor className="w-5 h-5 text-brand-700" />}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md w-full sm:w-auto justify-center"
+              icon={<Tractor className="w-4.5 h-4.5 text-lime-400" />}
+              className="bg-white/12 hover:bg-white/20 text-white border-white/25 backdrop-blur-xs w-full sm:w-auto justify-center"
             >
               {t('nav.myFarms', 'My Farms')}
             </ButtonLink>
@@ -110,86 +121,93 @@ export default function FarmerDashboard({ user }) {
         </div>
       </div>
 
-      {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+      {/* KPI Stats Grid (Strictly Verified Live Metrics) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label={t('farmerDash.totalRevenue', 'Total Realized Revenue')}
-          value={formatCurrency(totalRevenue, lng)}
-          icon={<DollarSign className="text-emerald-700 dark:text-emerald-400" />}
+          value={loading ? '—' : formatCurrency(totalRevenue, lng)}
+          icon={<DollarSign className="text-brand-700 dark:text-lime-400" />}
           tone="brand"
-          trend={{ value: t('farmerDash.momTrend', '+18.4% MoM'), positive: true }}
-          hint={t('farmerDash.revenueHint', 'From verified escrow order settlements')}
+          hint={t('farmerDash.revenueHint', 'From recorded buyer orders')}
         />
         <StatCard
           label={t('farmerDash.activeListings', 'Active Crop Listings')}
-          value={formatNumber(activeListings.length, lng)}
+          value={loading ? '—' : formatNumber(activeListings.length, lng)}
           icon={<Sprout className="text-lime-700 dark:text-lime-400" />}
           tone="lime"
-          trend={{ value: t('farmerDash.totalBadge', { count: listings.length, defaultValue: `${listings.length} Total` }), positive: true }}
+          trend={!loading ? { value: t('farmerDash.totalBadge', { count: listings.length, defaultValue: `${listings.length} Total` }), positive: true } : undefined}
           hint={t('farmerDash.listingsHint', 'Live on wholesale marketplace')}
         />
         <StatCard
           label={t('farmerDash.offersToReview', 'Offers To Review')}
-          value={formatNumber(pendingOffers.length, lng)}
-          icon={<Handshake className="text-amber-700 dark:text-amber-400" />}
+          value={loading ? '—' : formatNumber(pendingOffers.length, lng)}
+          icon={<Handshake className="text-warning" />}
           tone="warning"
           hint={t('farmerDash.offersHint', 'Actionable buyer price proposals')}
         />
         <StatCard
           label={t('farmerDash.inTransit', 'Consignments in Transit')}
-          value={formatNumber(inTransitOrders.length, lng)}
-          icon={<Truck className="text-blue-700 dark:text-blue-400" />}
+          value={loading ? '—' : formatNumber(inTransitOrders.length, lng)}
+          icon={<Truck className="text-info" />}
           tone="info"
           hint={t('farmerDash.inTransitHint', 'Carrier dispatch active')}
         />
       </div>
 
-      {/* Revenue Analytics Chart Section */}
+      {/* Revenue Analytics Chart Section (Real Orders Only) */}
       <Card className="overflow-hidden">
         <CardHeader>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-800 dark:text-brand-300 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-lime-400 border border-brand-200/60 dark:border-brand-800 flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-ink">{t('farmerDash.chartTitle', 'Trade Volume & Revenue Performance')}</h2>
-              <p className="text-xs text-ink-muted">{t('farmerDash.chartSubtitle', 'Historical trade settlements and realized consignment values')}</p>
+              <h2 className="text-base font-bold text-ink font-heading">{t('farmerDash.chartTitle', 'Recorded Order Revenue')}</h2>
+              <p className="text-xs text-ink-muted">{t('farmerDash.chartSubtitle', 'Chronological settlement totals from your verified orders')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-              ● {t('farmerDash.liveMandiBadge', 'Live Mandi')}
-            </span>
-          </div>
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-800 dark:text-lime-400 border border-brand-200/70 dark:border-brand-800 shrink-0">
+            {t('farmerDash.ordersCountBadge', { count: orders.length, defaultValue: `${orders.length} Orders` })}
+          </span>
         </CardHeader>
         <CardBody className="pt-2">
-          <div className="h-52 sm:h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="farmRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#166534" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#166534" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-line/60" vertical={false} />
-                <XAxis dataKey="month" stroke="currentColor" className="text-xs text-ink-subtle" tickLine={false} />
-                <YAxis stroke="currentColor" className="text-xs text-ink-subtle" tickLine={false} tickFormatter={(val) => `₹${val / 1000}k`} />
-                <Tooltip
-                  formatter={(value) => [`₹${formatNumber(value, lng)}`, t('farmerDash.revenueLabel', 'Realized Revenue')]}
-                  contentStyle={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderColor: 'var(--color-line)',
-                    borderRadius: '12px',
-                    boxShadow: 'var(--shadow-popover)',
-                    color: 'var(--color-ink)',
-                    fontSize: '12px',
-                  }}
-                />
-                <Area type="monotone" dataKey="revenue" stroke="#166534" strokeWidth={3} fillOpacity={1} fill="url(#farmRevenue)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          {chartData.length === 0 ? (
+            <div className="h-44 sm:h-56 flex flex-col items-center justify-center text-center text-ink-muted space-y-2 border border-dashed border-line rounded-xl bg-surface-muted/40 p-6">
+              <TrendingUp className="w-7 h-7 text-ink-subtle opacity-60" />
+              <p className="text-sm font-semibold text-ink">{t('farmerDash.noChartDataTitle', 'No order settlement history yet')}</p>
+              <p className="text-xs text-ink-subtle max-w-md">
+                {t('farmerDash.noChartDataDesc', 'Your settlement chart updates automatically as buyers accept terms and confirm crop orders.')}
+              </p>
+            </div>
+          ) : (
+            <div className="h-52 sm:h-68 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="farmRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#19563D" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#19563D" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-line" vertical={false} />
+                  <XAxis dataKey="date" stroke="currentColor" className="text-xs text-ink-subtle" tickLine={false} />
+                  <YAxis stroke="currentColor" className="text-xs text-ink-subtle" tickLine={false} tickFormatter={(val) => `₹${val >= 1000 ? `${Math.round(val / 1000)}k` : val}`} />
+                  <Tooltip
+                    formatter={(value) => [formatCurrency(value, lng), t('farmerDash.revenueLabel', 'Realized Revenue')]}
+                    contentStyle={{
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: 'var(--color-line)',
+                      borderRadius: '10px',
+                      boxShadow: 'var(--shadow-popover)',
+                      color: 'var(--color-ink)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Area type="monotone" dataKey="revenue" stroke="#206E4E" strokeWidth={2.5} fillOpacity={1} fill="url(#farmRevenue)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </CardBody>
       </Card>
 

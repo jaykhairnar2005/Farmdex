@@ -2,17 +2,17 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Search, MapPin, ChevronLeft, ChevronRight, RotateCcw, Package, Leaf,
-  SlidersHorizontal, ShieldCheck, X, Sparkles, ArrowRight, CheckCircle2,
+  Search, RotateCcw, Package, Leaf,
+  SlidersHorizontal, X, Sparkles,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ProduceCard from '../components/ProduceCard';
 import {
-  Pagination, FilterPills, SkeletonCard, EmptyState, ErrorState, Badge,
+  Pagination, FilterPills, SkeletonCard, EmptyState, ErrorState,
 } from '../components/ui';
 import { fetchCategoriesApi, fetchCropListingsApi } from '../services/api';
-import { getCropImageUrl, handleImageFallback } from '../utils/cropImages';
-import { formatCurrency, formatNumber, translateCategory } from '../utils/formatters';
+import { formatNumber, translateCategory } from '../utils/formatters';
 
 export default function Marketplace() {
   const { t, i18n } = useTranslation();
@@ -122,15 +122,15 @@ export default function Marketplace() {
         <div className="flex flex-col md:flex-row md:items-end justify-between pb-6 border-b border-line gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-800 dark:bg-brand-900/40 dark:text-lime-400 border border-brand-200/50 dark:border-brand-800">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-lime-400 border border-brand-200/70 dark:border-brand-800">
                 <Sparkles className="w-3.5 h-3.5" /> {t('marketplace.spotExchange', 'Mandi Spot Exchange')}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-lime-100/80 dark:bg-lime-950/60 text-lime-800 dark:text-lime-300 border border-lime-300/60 dark:border-lime-700/60">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime-600 dark:bg-lime-400" />
                 {t('marketplace.liveTrading', 'Live Trading')}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-heading">
+            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight font-heading">
               {t('marketplace.title', 'Browse Fresh Produce')}
             </h1>
             <p className="text-sm text-ink-muted mt-1 max-w-2xl">
@@ -139,9 +139,9 @@ export default function Marketplace() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="px-4 py-2 rounded-xl bg-surface border border-line shadow-card text-right">
+            <div className="px-4 py-2 rounded-xl bg-surface border border-line shadow-card text-left sm:text-right">
               <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('marketplace.totalHarvests', 'Total Harvests')}</span>
-              <span className="text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono">
+              <span className="text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono tabular">
                 {t('marketplace.lotsCount', { count: formatNumber(pagination.total, lng), defaultValue: `${formatNumber(pagination.total, lng)} Lots` })}
               </span>
             </div>
@@ -149,7 +149,7 @@ export default function Marketplace() {
         </div>
 
         {/* Search + controls container */}
-        <div className="bg-surface border border-line rounded-2xl p-3.5 sm:p-6 my-6 shadow-card space-y-4">
+        <div className="bg-surface border border-line rounded-xl p-3.5 sm:p-5 my-6 shadow-card space-y-4">
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-ink-subtle" />
@@ -316,100 +316,10 @@ export default function Marketplace() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {listings.map((item) => {
-                const primaryImage = item.productImages?.[0]?.imageUrl;
-                const displayImg = getCropImageUrl(item.cropName, item.category?.name, primaryImage);
-                const farmer = item.farmerProfile;
-                const farmerUser = farmer?.user;
-
-                return (
-                  <Link
-                    key={item.id}
-                    to={`/crops/${item.id}`}
-                    className="group bg-surface border border-line rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 flex flex-col card-lift"
-                  >
-                    <div className="relative aspect-[4/3] bg-surface-muted overflow-hidden">
-                      <img
-                        src={displayImg}
-                        alt={item.cropName}
-                        loading="lazy"
-                        onError={(e) => handleImageFallback(e, item.cropName, item.category?.name)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
-
-                      {/* Top Badges */}
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                        {item.isOrganic ? (
-                          <Badge colour="lime" size="sm" icon={<Leaf className="w-3 h-3" />}>
-                            {t('marketplace.organic', 'Organic')}
-                          </Badge>
-                        ) : (
-                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-surface/90 text-brand-800 dark:text-lime-400 border border-line/60 backdrop-blur-md shadow-sm">
-                            {translateCategory(item.category?.name, t) || t('myListings.table.crop', 'Produce')}
-                          </span>
-                        )}
-                        {item.quality && (
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-brand-800 text-white shadow-sm">
-                            {t('marketplace.grade', { grade: item.quality, defaultValue: `Grade ${item.quality}` })}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Location bar on image */}
-                      {item.location && (
-                        <div className="absolute bottom-3 left-3 right-3">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-md">
-                            <MapPin className="w-3 h-3 text-lime-400" />
-                            <span className="truncate">{item.location}</span>
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-4 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-bold text-ink group-hover:text-brand-800 dark:group-hover:text-lime-400 transition-colors line-clamp-1 font-heading text-base">
-                          {item.cropName}
-                        </h3>
-                        <p className="text-xs text-ink-muted mt-1 line-clamp-2">
-                          {item.description || t('marketplace.defaultDesc', 'Direct farm harvest available for immediate negotiation and dispatch.')}
-                        </p>
-                      </div>
-
-                      <div className="mt-4 pt-3 flex items-end justify-between border-t border-line/70">
-                        <div>
-                          <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('common.price', 'Price')}</span>
-                          <div className="flex items-baseline gap-0.5 mt-0.5">
-                            <span className="text-lg font-extrabold text-brand-800 dark:text-lime-400 font-mono">
-                              {formatCurrency(item.pricePerUnit, lng)}
-                            </span>
-                            <span className="text-xs text-ink-subtle font-medium">/{item.unit}</span>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('marketplace.available', 'Available')}</span>
-                          <span className="inline-block text-xs font-bold text-ink bg-surface-muted px-2 py-0.5 rounded-md border border-line mt-0.5">
-                            {formatNumber(item.quantity, lng)} {item.unit}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Farmer Bar */}
-                    <div className="px-4 py-2.5 bg-surface-muted/60 border-t border-line text-xs flex items-center justify-between">
-                      <span className="text-ink-muted truncate flex items-center gap-1.5 font-medium">
-                        <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
-                        <span className="truncate">{farmerUser?.name || farmer?.farmName || t('cropDetail.verifiedSeller', 'Verified Producer')}</span>
-                      </span>
-                      <span className="text-brand-800 dark:text-lime-400 font-bold group-hover:translate-x-1 transition-transform shrink-0 flex items-center gap-0.5">
-                        {t('marketplace.tradeAction', 'Trade')} &rarr;
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {listings.map((item) => (
+                <ProduceCard key={item.id} item={item} />
+              ))}
             </div>
 
             <div className="mt-10">

@@ -2,8 +2,9 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { X, Save, Tractor } from 'lucide-react';
+import { Save, Tractor, MapPin, Compass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Modal, Button, FormField, Input } from './ui';
 
 const farmFormSchema = z.object({
   name: z.string().min(2, 'Farm name must be at least 2 characters').max(100, 'Farm name cannot exceed 100 characters'),
@@ -56,173 +57,135 @@ export default function FarmModal({ isOpen, onClose, onSave, farmToEdit, submitt
     }
   }, [farmToEdit, reset, isOpen]);
 
-  if (!isOpen) return null;
-
-  const handleFormSubmit = (data) => {
-    onSave(data);
-  };
-
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="max-w-lg w-full bg-surface border border-line rounded-2xl shadow-modal p-6 sm:p-7 space-y-6 fade-in text-ink">
-        <div className="flex items-center justify-between border-b border-line pb-4">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-brand-50 border border-brand-100 rounded-xl text-brand-800">
-              <Tractor className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-lg text-ink">
-                {farmToEdit ? t('modals.farm.titleEdit') : t('modals.farm.titleNew')}
-              </h3>
-              <p className="text-xs text-ink-muted">
-                {t('modals.farm.subtitle')}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-ink-subtle hover:text-ink-muted hover:bg-surface-sunken rounded-lg transition-colors cursor-pointer"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      icon={<Tractor />}
+      title={farmToEdit ? t('modals.farm.titleEdit') : t('modals.farm.titleNew')}
+      subtitle={t('modals.farm.subtitle')}
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={submitting} className="w-full sm:w-auto justify-center">
+            {t('common.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form="farm-modal-form"
+            variant="lime"
+            loading={submitting}
+            icon={<Save className="w-4 h-4" />}
+            className="w-full sm:w-auto justify-center"
           >
-            <X className="w-5 h-5" />
-          </button>
+            {farmToEdit ? t('common.save') : t('modals.farm.submit')}
+          </Button>
+        </>
+      }
+    >
+      <form id="farm-modal-form" onSubmit={handleSubmit(onSave)} className="space-y-5">
+        {/* Section 1: Identity */}
+        <div className="space-y-3.5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-brand-800 dark:text-lime-400 flex items-center gap-1.5">
+            <Tractor className="w-3.5 h-3.5" />
+            {t('modals.farm.sectionIdentity', 'Farm Plot Details')}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <FormField
+              label={t('modals.farm.name')}
+              htmlFor="farm-name-input"
+              required
+              error={errors.name?.message}
+              className="sm:col-span-2"
+            >
+              <Input
+                id="farm-name-input"
+                placeholder="e.g. Sunrise Organic Farm Plot A"
+                invalid={Boolean(errors.name)}
+                {...register('name')}
+              />
+            </FormField>
+
+            <FormField label={t('modals.farm.size')} htmlFor="farm-size-input" error={errors.size?.message}>
+              <Input
+                id="farm-size-input"
+                type="number"
+                step="0.01"
+                placeholder="5.25"
+                invalid={Boolean(errors.size)}
+                {...register('size')}
+              />
+            </FormField>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-              {t('modals.farm.name')} *
-            </label>
-            <input
-              type="text"
-              {...register('name')}
-              placeholder="e.g. Sunrise Organic Farm Plot A"
-              className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
-            />
-            {errors.name && <p className="text-xs text-danger">{errors.name.message}</p>}
+        {/* Section 2: Location */}
+        <div className="space-y-3.5 pt-4 border-t border-line">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-brand-800 dark:text-lime-400 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5" />
+            {t('common.location', 'Location')}
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-              {t('modals.farm.size')}
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              {...register('size')}
-              placeholder="5.25"
-              className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
-            />
-            {errors.size && <p className="text-xs text-danger">{errors.size.message}</p>}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-              {t('profile.address')}
-            </label>
-            <input
-              type="text"
-              {...register('address')}
+          <FormField label={t('profile.address')} htmlFor="farm-address-input">
+            <Input
+              id="farm-address-input"
               placeholder="Gut No. 142, Post Dindori"
-              className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
+              {...register('address')}
             />
-          </div>
+          </FormField>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-                {t('modals.farm.district')}
-              </label>
-              <input
-                type="text"
-                {...register('district')}
-                placeholder="Nashik"
-                className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
-              />
-            </div>
+            <FormField label={t('modals.farm.district')} htmlFor="farm-district-input">
+              <Input id="farm-district-input" placeholder="Nashik" {...register('district')} />
+            </FormField>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-                {t('modals.farm.state')}
-              </label>
-              <input
-                type="text"
-                {...register('state')}
-                placeholder="Maharashtra"
-                className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
-              />
-            </div>
+            <FormField label={t('modals.farm.state')} htmlFor="farm-state-input">
+              <Input id="farm-state-input" placeholder="Maharashtra" {...register('state')} />
+            </FormField>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-                {t('modals.farm.pincode')}
-              </label>
-              <input
-                type="text"
+            <FormField label={t('modals.farm.pincode')} htmlFor="farm-pincode-input" error={errors.pincode?.message}>
+              <Input
+                id="farm-pincode-input"
                 maxLength={6}
-                {...register('pincode')}
                 placeholder="422202"
-                className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
+                invalid={Boolean(errors.pincode)}
+                {...register('pincode')}
               />
-              {errors.pincode && <p className="text-xs text-danger">{errors.pincode.message}</p>}
-            </div>
+            </FormField>
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-                Latitude (-90 to 90)
-              </label>
-              <input
+        {/* Section 3: Coordinates */}
+        <div className="space-y-3.5 pt-4 border-t border-line">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
+            <Compass className="w-3.5 h-3.5" />
+            {t('modals.farm.sectionCoords', 'GPS Coordinates (Optional)')}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField label="Latitude" hint="-90 to 90" htmlFor="farm-lat-input" error={errors.latitude?.message}>
+              <Input
+                id="farm-lat-input"
                 type="number"
                 step="0.000001"
-                {...register('latitude')}
                 placeholder="20.2011"
-                className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
+                invalid={Boolean(errors.latitude)}
+                {...register('latitude')}
               />
-              {errors.latitude && <p className="text-xs text-danger">{errors.latitude.message}</p>}
-            </div>
+            </FormField>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-ink">
-                Longitude (-180 to 180)
-              </label>
-              <input
+            <FormField label="Longitude" hint="-180 to 180" htmlFor="farm-lng-input" error={errors.longitude?.message}>
+              <Input
+                id="farm-lng-input"
                 type="number"
                 step="0.000001"
-                {...register('longitude')}
                 placeholder="73.8321"
-                className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-lg text-ink placeholder:text-ink-subtle focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm"
+                invalid={Boolean(errors.longitude)}
+                {...register('longitude')}
               />
-              {errors.longitude && <p className="text-xs text-danger">{errors.longitude.message}</p>}
-            </div>
+            </FormField>
           </div>
-
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-line">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 bg-surface hover:bg-surface-muted text-ink border border-line rounded-lg text-sm font-medium transition-colors cursor-pointer"
-            >
-              {t('common.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-5 py-2.5 bg-brand-800 hover:bg-brand-900 text-white rounded-lg text-sm font-medium shadow-sm transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {submitting ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" /> {farmToEdit ? t('common.save') : t('modals.farm.submit')}
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </Modal>
   );
 }
-
-

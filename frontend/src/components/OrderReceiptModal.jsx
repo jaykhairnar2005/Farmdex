@@ -39,18 +39,18 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs fade-in">
-      <div className="relative w-full max-w-xl bg-surface border border-line rounded-2xl shadow-modal overflow-hidden flex flex-col max-h-[92vh] text-ink">
+      <div className="relative w-full max-w-xl bg-surface border border-line rounded-xl shadow-modal overflow-hidden flex flex-col max-h-[92vh] text-ink">
         {/* Receipt Header */}
-        <div className="flex items-center justify-between p-5 border-b border-brand-100 bg-brand-50/70">
+        <div className="shrink-0 flex items-center justify-between p-5 border-b border-line bg-brand-50/70 dark:bg-brand-950/50">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-brand-100 border border-brand-200 text-brand-800 rounded-xl">
+            <div className="p-2.5 bg-brand-100 dark:bg-brand-900/60 border border-brand-200 dark:border-brand-800 text-brand-800 dark:text-lime-400 rounded-lg">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-800">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-800 dark:text-lime-400">
                 {t('modals.orderReceipt.title')}
               </span>
-              <h3 className="text-lg font-bold text-ink">
+              <h3 className="text-lg font-bold text-ink font-heading">
                 {t('modals.orderReceipt.orderConfirmed')}
               </h3>
             </div>
@@ -82,7 +82,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
               <span className="text-[11px] text-ink-muted font-mono block">
                 {t('orders.card.orderId', { id: '' }).replace('#', '').trim()}
               </span>
-              <span className="text-sm font-bold font-mono text-brand-800">
+              <span className="text-sm font-bold font-mono text-brand-800 dark:text-lime-400">
                 #{order.id.slice(0, 13).toUpperCase()}
               </span>
             </div>
@@ -93,7 +93,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
                   {formatDate(order.createdAt, i18n.language)}
                 </span>
               </div>
-              <span className="px-2.5 py-1 bg-brand-50 border border-brand-200 text-brand-800 text-xs font-semibold rounded-full">
+              <span className="px-2.5 py-1 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-brand-800 dark:text-lime-400 text-xs font-semibold rounded-full">
                 {t(`status.${order.status?.toLowerCase()}`, order.status)}
               </span>
             </div>
@@ -117,7 +117,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
                 <tbody className="divide-y divide-line text-ink">
                   <tr>
                     <td className="py-3 px-4 font-semibold text-ink flex items-center gap-2">
-                      <Sprout className="w-4 h-4 text-brand-800" />
+                      <Sprout className="w-4 h-4 text-brand-800 dark:text-lime-400 shrink-0" />
                       {listing?.cropName || t('offers.card.crop')}
                     </td>
                     <td className="py-3 px-4 text-center font-medium">
@@ -136,7 +136,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
               {/* Total Calculation Row */}
               <div className="p-4 bg-surface-muted/70 border-t border-line flex items-center justify-between text-sm">
                 <span className="font-semibold text-ink">{t('modals.orderReceipt.totalSettlement')}</span>
-                <span className="text-lg font-bold text-brand-800 font-mono">
+                <span className="text-lg font-bold text-brand-800 dark:text-lime-400 font-mono tabular">
                   {formatCurrency(totalAmount, i18n.language)}
                 </span>
               </div>
@@ -147,7 +147,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
           <div className="p-4 bg-surface-muted border border-line rounded-xl space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-brand-50 border border-brand-200 text-brand-800 rounded-lg">
+                <div className="p-1.5 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-brand-800 dark:text-lime-400 rounded-lg">
                   <CreditCard className="w-4 h-4" />
                 </div>
                 <div>
@@ -180,7 +180,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
                 <span className="text-ink-muted block">{t('modals.orderReceipt.transactionRef')}</span>
                 <span className="text-ink font-mono font-medium">
                   {order.payment?.transactionId ? (
-                    <span className="text-brand-800">{order.payment.transactionId}</span>
+                    <span className="text-brand-800 dark:text-lime-400">{order.payment.transactionId}</span>
                   ) : (
                     <span className="text-ink-subtle italic font-sans">{t('status.pending')}</span>
                   )}
@@ -217,7 +217,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
           <div className="p-4 bg-surface-muted border border-line rounded-xl space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-info-soft border border-blue-200 text-info rounded-lg">
+                <div className="p-1.5 bg-info-soft border border-info-edge text-info rounded-lg">
                   <Truck className="w-4 h-4" />
                 </div>
                 <div>
@@ -240,15 +240,15 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
                     <Truck className="w-3 h-3" /> {t('status.outForDelivery')}
                   </span>
                 ) : order.delivery?.status === 'IN_TRANSIT' ? (
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60 flex items-center gap-1">
                     <Navigation className="w-3 h-3" /> {t('status.inTransit')}
                   </span>
                 ) : order.delivery?.status === 'DISPATCHED' ? (
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-info-soft text-info border border-blue-200 flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-info-soft text-info border border-info-edge flex items-center gap-1">
                     <Truck className="w-3 h-3" /> {t('status.dispatched')}
                   </span>
                 ) : order.delivery?.status === 'PREPARING' ? (
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60 flex items-center gap-1">
                     {t('status.preparing')}
                   </span>
                 ) : (
@@ -286,7 +286,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
                     onClose();
                     onTrackDelivery(order.id);
                   }}
-                  className="px-4 py-2 bg-surface hover:bg-surface-muted text-brand-800 border border-line rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-card"
+                  className="px-4 py-2 bg-surface hover:bg-surface-muted text-brand-800 dark:text-lime-400 border border-line rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-card"
                 >
                   <Truck className="w-3.5 h-3.5" />
                   <span>{t('orders.card.actions.trackDelivery')}</span>
@@ -300,7 +300,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
             {/* Farmer / Seller */}
             <div className="p-4 bg-surface-muted border border-line rounded-xl space-y-1.5">
               <div className="flex items-center gap-1.5 text-ink-muted font-semibold text-[11px]">
-                <User className="w-3.5 h-3.5 text-brand-800" />
+                <User className="w-3.5 h-3.5 text-brand-800 dark:text-lime-400" />
                 <span>{t('modals.orderReceipt.seller')}</span>
               </div>
               <p className="font-bold text-ink text-sm">{order.farmer?.name || t('offers.card.farmer')}</p>
@@ -329,21 +329,21 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
           {/* Shipping Address */}
           <div className="p-4 bg-surface-muted border border-line rounded-xl space-y-1.5 text-xs">
             <div className="flex items-center gap-1.5 text-ink-muted font-semibold text-[11px]">
-              <MapPin className="w-3.5 h-3.5 text-brand-800" />
+              <MapPin className="w-3.5 h-3.5 text-brand-800 dark:text-lime-400" />
               <span>{t('modals.orderReceipt.destination')}</span>
             </div>
             <p className="text-ink leading-relaxed">{order.shippingAddress}</p>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between p-4 border-t border-line bg-surface-muted/70">
+        {/* Sticky Footer Actions */}
+        <div className="shrink-0 sticky bottom-0 flex items-center justify-between p-4 border-t border-line bg-surface-muted/90 backdrop-blur-sm">
           <button
             onClick={() => {
               onClose();
               navigate('/orders');
             }}
-            className="text-xs text-brand-800 hover:text-brand-800 font-medium flex items-center gap-1 transition-colors cursor-pointer"
+            className="text-xs text-brand-800 dark:text-lime-400 hover:underline font-medium flex items-center gap-1 transition-colors cursor-pointer"
           >
             <span>{t('orders.tabs.all')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -351,7 +351,7 @@ export default function OrderReceiptModal({ isOpen, onClose, order, onPayNow, on
 
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-brand-800 hover:bg-brand-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+            className="px-5 py-2 bg-brand-800 hover:bg-brand-900 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             {t('common.close')}
           </button>

@@ -112,13 +112,13 @@ export default function Profile() {
         />
 
         {/* Identity card */}
-        <Card className="p-6 sm:p-7 rounded-2xl border border-line shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 card-lift">
+        <Card className="p-5 sm:p-6 rounded-xl border border-line shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-brand-800 text-white flex items-center justify-center font-bold text-2xl shadow-md font-heading">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-brand-800 text-white flex items-center justify-center font-bold text-xl sm:text-2xl font-heading shrink-0">
               {user?.name?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-ink flex items-center gap-2.5 font-heading">
+              <h1 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2.5 flex-wrap font-heading">
                 {user?.name}
                 <Badge colour={user?.role === 'FARMER' ? 'lime' : 'brand'}>{user?.role === 'FARMER' ? t('auth.roleFarmer') : t('auth.roleBuyer')}</Badge>
               </h1>
@@ -127,11 +127,13 @@ export default function Profile() {
           </div>
 
           {isFarmer && (
-            <div className="flex items-center gap-2.5 bg-brand-50 dark:bg-brand-900/40 border border-brand-200/60 dark:border-brand-800 px-4 py-2.5 rounded-xl text-xs">
+            <div className="flex items-center gap-2.5 bg-brand-50 dark:bg-brand-950/60 border border-brand-200/70 dark:border-brand-800 px-3.5 py-2 rounded-lg text-xs">
               <Shield className="w-4 h-4 text-brand-800 dark:text-lime-400" />
               <div>
                 <span className="text-ink-subtle block text-[10px] uppercase font-semibold">{t('admin.userTable.verification')}</span>
-                <span className="font-extrabold text-brand-800 dark:text-lime-400">{farmerP?.verificationStatus || 'VERIFIED'}</span>
+                <span className="font-bold text-brand-800 dark:text-lime-400">
+                  {t(`status.${(farmerP?.verificationStatus || 'PENDING').toLowerCase()}`, farmerP?.verificationStatus || 'PENDING')}
+                </span>
               </div>
             </div>
           )}
@@ -142,9 +144,9 @@ export default function Profile() {
         )}
 
         {/* Edit form */}
-        <Card className="p-6 sm:p-8 space-y-6 rounded-2xl border border-line shadow-card">
+        <Card className="p-5 sm:p-7 space-y-6 rounded-xl border border-line shadow-card">
           <div className="flex items-center gap-3 border-b border-line pb-4">
-            <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-800 dark:text-lime-400 border border-brand-200/50 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-lime-400 border border-brand-200/70 dark:border-brand-800 flex items-center justify-center">
               {isFarmer ? <Tractor className="w-5 h-5" /> : <ShoppingBag className="w-5 h-5" />}
             </div>
             <div>

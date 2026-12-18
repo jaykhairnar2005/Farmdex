@@ -6,8 +6,8 @@ import {
   FileText, CreditCard, Truck, Navigation, Clock, MessageSquare,
 } from 'lucide-react';
 import {
-  PageHeader, InlineAlert, FilterPills, EmptyState, SkeletonBlock, Button,
-  ButtonLink, Card, StatusBadge, Badge, Tooltip,
+  PageHeader, StatCard, InlineAlert, FilterPills, EmptyState, SkeletonBlock, Button,
+  ButtonLink, Card, StatusBadge, Badge,
 } from '../components/ui';
 import AppLayout from '../layouts/AppLayout';
 import OrderReceiptModal from '../components/OrderReceiptModal';
@@ -121,27 +121,34 @@ export default function Orders() {
         />
 
         {/* Executive Order KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="p-4.5 rounded-2xl border border-line shadow-card">
-            <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('orders.totalOrders', 'Total Orders')}</span>
-            <div className="text-2xl font-extrabold text-ink font-heading mt-1">{formatNumber(orderStats.totalCount, lng)}</div>
-            <span className="text-[11px] text-ink-muted">{t('orders.recordedTransactions', 'Recorded transactions')}</span>
-          </Card>
-          <Card className="p-4.5 rounded-2xl border border-line shadow-card">
-            <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('orders.tradeVolume', 'Trade Volume')}</span>
-            <div className="text-2xl font-extrabold text-brand-800 dark:text-lime-400 font-mono mt-1">{formatCurrency(orderStats.totalVolume, lng)}</div>
-            <span className="text-[11px] text-ink-muted">{t('orders.settledPending', 'Settled & pending')}</span>
-          </Card>
-          <Card className="p-4.5 rounded-2xl border border-line shadow-card">
-            <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('orders.inTransit', 'In Transit')}</span>
-            <div className="text-2xl font-extrabold text-lime-600 dark:text-lime-400 font-heading mt-1">{formatNumber(orderStats.inTransitCount, lng)}</div>
-            <span className="text-[11px] text-ink-muted">{t('orders.liveWaybills', 'Live waybill dispatches')}</span>
-          </Card>
-          <Card className="p-4.5 rounded-2xl border border-line shadow-card">
-            <span className="text-[11px] uppercase tracking-wider text-ink-subtle font-semibold block">{t('orders.completed', 'Completed')}</span>
-            <div className="text-2xl font-extrabold text-ink font-heading mt-1">{formatNumber(orderStats.deliveredCount, lng)}</div>
-            <span className="text-[11px] text-ink-muted">{t('orders.deliveredConsignments', 'Delivered consignments')}</span>
-          </Card>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <StatCard
+            label={t('orders.totalOrders', 'Total Orders')}
+            value={formatNumber(orderStats.totalCount, lng)}
+            icon={<Package />}
+            hint={t('orders.recordedTransactions', 'Recorded transactions')}
+          />
+          <StatCard
+            label={t('orders.tradeVolume', 'Trade Volume')}
+            value={formatCurrency(orderStats.totalVolume, lng)}
+            icon={<CreditCard />}
+            tone="brand"
+            hint={t('orders.settledPending', 'Settled & pending')}
+          />
+          <StatCard
+            label={t('orders.inTransit', 'In Transit')}
+            value={formatNumber(orderStats.inTransitCount, lng)}
+            icon={<Truck />}
+            tone="info"
+            hint={t('orders.liveWaybills', 'Live waybill dispatches')}
+          />
+          <StatCard
+            label={t('orders.completed', 'Completed')}
+            value={formatNumber(orderStats.deliveredCount, lng)}
+            icon={<ShoppingBag />}
+            tone="lime"
+            hint={t('orders.deliveredConsignments', 'Delivered consignments')}
+          />
         </div>
 
         {paymentAlert && (
@@ -182,30 +189,12 @@ export default function Orders() {
               const unitPrice = Number(item?.pricePerUnit || 0);
               const total = Number(order.totalAmount || 0);
 
-              const handleMessagePartner = async (order) => {
-    const partnerId = isFarmer ? (order.buyer?.id || order.buyerId) : (order.farmer?.id || order.farmerId);
-    if (!partnerId) {
-      navigate('/messages');
-      return;
-    }
-    try {
-      const res = await startConversationApi(partnerId);
-      if (res.success && res.data) {
-        navigate('/messages', { state: { conversationId: res.data.id } });
-      } else {
-        navigate('/messages');
-      }
-    } catch {
-      navigate('/messages');
-    }
-  };
-
-  return (
-                <Card key={order.id} className="p-5 sm:p-6 space-y-5 rounded-2xl border border-line hover:shadow-card-hover transition-all shadow-card card-lift">
+              return (
+                <Card key={order.id} className="p-5 sm:p-6 space-y-5 rounded-xl border border-line hover:border-brand-300 dark:hover:border-brand-700 transition-all shadow-card card-lift">
                   {/* Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-line">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-brand-800 dark:text-lime-400 bg-brand-50 dark:bg-brand-900/40 px-2.5 py-1 rounded-lg border border-brand-200/50">
+                      <span className="font-mono text-xs font-bold text-brand-800 dark:text-lime-400 bg-brand-50 dark:bg-brand-950/60 px-2.5 py-1 rounded-md border border-brand-200/70 dark:border-brand-800">
                         #{order.id.slice(0, 13).toUpperCase()}
                       </span>
                       <StatusBadge type="order" status={order.status} size="sm" />

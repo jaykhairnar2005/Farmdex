@@ -603,20 +603,32 @@ export default function Messages() {
                             {roleBadge(otherUser?.role).label}
                           </span>
                         </div>
-                        <p className="text-[11px] text-ink-muted truncate">
-                          {otherUser?.farmerProfile?.farmName || otherUser?.buyerProfile?.businessName || otherUser?.email}
-                        </p>
-                      </div>
+                      <p className="text-xs sm:text-sm text-ink-muted truncate">
+                        {[
+                          otherUser?.farmerProfile?.farmName || otherUser?.buyerProfile?.businessName,
+                          otherUser?.farmerProfile?.district || otherUser?.buyerProfile?.district,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || otherUser?.email}
+                      </p>
                     </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {!isConnected && (
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-warning-soft text-warning border border-warning-edge">
+                        {t('messages.offlineFallback', 'Reconnecting (REST active)')}
+                      </span>
+                    )}
                     {typingUsers[activeConversationId] && (
-                      <div className="flex items-center gap-1.5 text-xs text-brand-800 dark:text-lime-400 font-bold animate-pulse shrink-0">
+                      <div className="flex items-center gap-1.5 text-xs text-brand-800 dark:text-lime-400 font-semibold shrink-0">
                         <Sparkles className="w-3.5 h-3.5 text-lime-500" /> {t('messages.typing')}
                       </div>
                     )}
                   </div>
+                </div>
 
                   {/* Messages */}
-                  <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-3.5 bg-canvas">
+                  <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-3 bg-canvas">
                     {loadingMessages ? (
                       <PageSpinner message={t('common.loading')} />
                     ) : messages.length === 0 ? (
@@ -626,31 +638,60 @@ export default function Messages() {
                         <p>{t('messages.startChatHint', { name: otherUser?.name || t('messages.trader', 'trader'), defaultValue: `Say hello to ${otherUser?.name || 'trader'} below to start discussing harvests & pricing.` })}</p>
                       </div>
                     ) : (
-                      messages.map((msg) => {
+                      messages.map((msg, idx) => {
                         const isMe = msg.senderId === user?.id;
+                        const msgDay = msg.createdAt ? new Date(msg.createdAt).toDateString() : '';
+                        const prevDay = idx > 0 && messages[idx - 1].createdAt
+                          ? new Date(messages[idx - 1].createdAt).toDateString()
+                          : '';
+                        const showDateDivider = msgDay && msgDay !== prevDay;
+                        const todayStr = new Date().toDateString();
+                        const yesterdayStr = new Date(Date.now() - 86400000).toDateString();
+                        const dateLabel =
+                          msgDay === todayStr
+                            ? t('common.today', 'Today')
+                            : msgDay === yesterdayStr
+                            ? t('common.yesterday', 'Yesterday')
+                            : new Date(msg.createdAt).toLocaleDateString(i18n.language || undefined, {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              });
+
                         return (
-                          <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                            <div
-                              className={`max-w-[80%] sm:max-w-md rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words shadow-card ${
-                                isMe ? 'bg-brand-800 text-white rounded-br-xs' : 'bg-surface text-ink border border-line rounded-bl-xs'
-                              }`}
-                            >
-                              <p className="whitespace-pre-wrap">{msg.content}</p>
+                          <React.Fragment key={msg.id}>
+                            {showDateDivider && (
+                              <div className="flex items-center justify-center my-2">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle bg-surface-muted px-2.5 py-0.5 rounded-full border border-line">
+                                  {dateLabel}
+                                </span>
+                              </div>
+                            )}
+                            <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                              <div
+                                className={`max-w-[82%] sm:max-w-md rounded-xl px-3.5 py-2.5 text-sm leading-relaxed break-words shadow-xs ${
+                                  isMe
+                                    ? 'bg-brand-800 text-white rounded-br-none'
+                                    : 'bg-surface text-ink border border-line rounded-bl-none'
+                                }`}
+                              >
+                                <p className="whitespace-pre-wrap">{msg.content}</p>
+                              </div>
+                              <div
+                                className={`flex items-center gap-1 mt-1 text-[10px] text-ink-subtle px-1 ${
+                                  isMe ? 'justify-end' : 'justify-start'
+                                }`}
+                              >
+                                <span>{fmt(msg.createdAt)}</span>
+                                {isMe &&
+                                  (msg.isRead ? (
+                                    <CheckCheck className="w-3.5 h-3.5 text-lime-500" title="Read" />
+                                  ) : (
+                                    <Check className="w-3.5 h-3.5 text-ink-subtle" title="Delivered" />
+                                  ))}
+                              </div>
                             </div>
-                            <div
-                              className={`flex items-center gap-1 mt-1 text-[10px] text-ink-subtle px-1 ${
-                                isMe ? 'justify-end' : 'justify-start'
-                              }`}
-                            >
-                              <span>{fmt(msg.createdAt)}</span>
-                              {isMe &&
-                                (msg.isRead ? (
-                                  <CheckCheck className="w-3.5 h-3.5 text-lime-500" title="Read" />
-                                ) : (
-                                  <Check className="w-3.5 h-3.5 text-ink-subtle" title="Delivered" />
-                                ))}
-                            </div>
-                          </div>
+                          </React.Fragment>
                         );
                       })
                     )}

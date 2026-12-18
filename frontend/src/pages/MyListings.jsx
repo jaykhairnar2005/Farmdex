@@ -320,7 +320,7 @@ export default function MyListings() {
                             <Tooltip label={t('common.view', 'View listing')}>
                               <Link
                                 to={`/crops/${item.id}`}
-                                className="w-7 h-7 flex items-center justify-center text-ink-subtle hover:text-brand-800 hover:bg-brand-50 rounded-lg border border-line transition-colors"
+                                className="w-7 h-7 flex items-center justify-center text-ink-subtle hover:text-brand-800 dark:hover:text-lime-400 hover:bg-brand-50 dark:hover:bg-brand-950/60 rounded-lg border border-line transition-colors"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </Link>
@@ -328,7 +328,7 @@ export default function MyListings() {
                             <Tooltip label={t('common.edit', 'Edit')}>
                               <button
                                 onClick={() => { setListingToEdit(item); setModalOpen(true); }}
-                                className="w-7 h-7 flex items-center justify-center text-ink-subtle hover:text-brand-800 hover:bg-brand-50 rounded-lg border border-line transition-colors cursor-pointer"
+                                className="w-7 h-7 flex items-center justify-center text-ink-subtle hover:text-brand-800 dark:hover:text-lime-400 hover:bg-brand-50 dark:hover:bg-brand-950/60 rounded-lg border border-line transition-colors cursor-pointer"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>

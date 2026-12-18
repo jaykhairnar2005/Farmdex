@@ -92,8 +92,8 @@ export function Modal({
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
         className={[
-          'relative w-full bg-surface border-t sm:border border-line rounded-t-3xl sm:rounded-2xl shadow-modal',
-          'flex flex-col max-h-[92dvh] sm:max-h-[90vh] slide-up sm:scale-in',
+          'relative w-full bg-surface text-ink border-t sm:border border-line rounded-t-2xl sm:rounded-xl shadow-modal',
+          'flex flex-col max-h-[92dvh] sm:max-h-[90vh] overflow-hidden slide-up sm:scale-in',
           sizes[size] ?? sizes.md,
           className,
         ]
@@ -101,16 +101,16 @@ export function Modal({
           .join(' ')}
       >
         {(title || icon) && (
-          <header className="flex items-start justify-between gap-4 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-line">
+          <header className="shrink-0 flex items-start justify-between gap-4 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-line bg-surface">
             <div className="flex items-start gap-3 min-w-0">
               {icon && (
-                <span className="w-9 h-9 shrink-0 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-800 dark:text-lime-400 border border-brand-100 dark:border-brand-800 flex items-center justify-center [&>svg]:w-[18px] [&>svg]:h-[18px]">
+                <span className="w-9 h-9 shrink-0 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-800 dark:text-lime-400 border border-brand-200/70 dark:border-brand-800 flex items-center justify-center [&>svg]:w-[18px] [&>svg]:h-[18px]">
                   {icon}
                 </span>
               )}
               <div className="min-w-0">
-                {title && <h2 className="text-base font-semibold text-ink truncate">{title}</h2>}
-                {subtitle && <p className="text-xs text-ink-muted mt-0.5">{subtitle}</p>}
+                {title && <h2 className="text-base font-bold text-ink truncate font-heading">{title}</h2>}
+                {subtitle && <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">{subtitle}</p>}
               </div>
             </div>
             <IconButton
@@ -118,17 +118,17 @@ export function Modal({
               size="sm"
               onClick={onClose}
               aria-label="Close dialog"
-              className="-mr-1 -mt-1 shrink-0"
+              className="-mr-1 -mt-0.5 shrink-0"
             >
               <X className="w-4 h-4" />
             </IconButton>
           </header>
         )}
 
-        <div className="px-4 sm:px-5 py-4 sm:py-5 overflow-y-auto flex-1">{children}</div>
+        <div className="px-4 sm:px-6 py-4 sm:py-5 overflow-y-auto flex-1">{children}</div>
 
         {footer && (
-          <footer className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 px-4 sm:px-5 py-3 sm:py-4 border-t border-line bg-surface-muted/40">
+          <footer className="shrink-0 sticky bottom-0 z-10 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-line bg-surface-muted/90 backdrop-blur-sm pb-safe sm:pb-4">
             {footer}
           </footer>
         )}

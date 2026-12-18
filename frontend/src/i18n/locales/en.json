@@ -117,7 +117,11 @@
     "liveDirectLink": "Live Direct Link",
     "connecting": "Connecting...",
     "loadingDetails": "Loading produce details...",
-    "showingSummary": "Showing {{count}} of {{total}}"
+    "showingSummary": "Showing {{count}} of {{total}}",
+    "ready": "Ready",
+    "today": "Today",
+    "uploading": "Uploading...",
+    "yesterday": "Yesterday"
   },
   "status": {
     "pending": "Pending",
@@ -237,7 +241,8 @@
     "lotsCount": "{{count}} Lots",
     "defaultDesc": "Direct farm harvest available for immediate negotiation and dispatch.",
     "tradeAction": "Trade",
-    "clearFilters": "Clear active filters"
+    "clearFilters": "Clear active filters",
+    "farmProducer": "Registered Producer"
   },
   "cropDetail": {
     "back": "Back to marketplace",
@@ -281,7 +286,10 @@
     "trustTitle": "Verified Agri Escrow",
     "trust1": "Verified farmer registration & farm land trace",
     "trust2": "Secure Razorpay test settlement & receipt",
-    "trust3": "Tracked consignment milestones with waybill audit"
+    "trust3": "Tracked consignment milestones with waybill audit",
+    "harvestedOn": "Harvested",
+    "indiaOrigin": "India",
+    "registeredProducer": "Registered Agricultural Producer"
   },
   "myListings": {
     "title": "My Produce Batches",
@@ -323,7 +331,10 @@
     "empty": "No farms registered yet",
     "emptyDesc": "Register your farm locations so buyers can trace the verified origin of your produce.",
     "registerFirst": "Register your first farm",
-    "deleteConfirm": "Are you sure you want to delete this farm? Existing crop listings tied to this farm may be affected."
+    "deleteConfirm": "Are you sure you want to delete this farm? Existing crop listings tied to this farm may be affected.",
+    "plotId": "Plot",
+    "registeredCount": "Registered Farms",
+    "totalAcreage": "Total Registered Land"
   },
   "offers": {
     "titleFarmer": "Trade Offers & Negotiations",
@@ -354,7 +365,8 @@
         "decline": "Decline",
         "cancel": "Cancel Offer",
         "checkout": "Proceed to Settlement & Pay"
-      }
+      },
+      "listedAsk": "Listed Ask"
     },
     "empty": "No trade offers found",
     "emptyDesc": "Offers submitted or received for produce will appear here.",
@@ -365,7 +377,17 @@
     "vsAsk": "vs Ask",
     "awaitingCheckout": "Awaiting buyer checkout",
     "officialReceipt": "Official Receipt",
-    "matchingStatusEmpty": "No offers match status \"{{status}}\"."
+    "matchingStatusEmpty": "No offers match status \"{{status}}\".",
+    "atAsk": "At Asking Price",
+    "declineReasonPlaceholder": "e.g. Price below mandi cost or stock committed elsewhere...",
+    "timeline": {
+      "agreed": "Agreed",
+      "checkout": "Checkout",
+      "negotiation": "Review",
+      "ordered": "Order Created",
+      "submitted": "Submitted"
+    },
+    "withdrawConfirm": "Are you sure you want to withdraw and cancel this trade offer?"
   },
   "orders": {
     "title": "Consignment Orders",
@@ -436,7 +458,8 @@
     "loadFailed": "Failed to load conversations",
     "loadMessagesFailed": "Failed to load messages",
     "startFailed": "Could not start conversation",
-    "sendFailed": "Failed to send message"
+    "sendFailed": "Failed to send message",
+    "offlineFallback": "Reconnecting (REST active)"
   },
   "profile": {
     "title": "Profile & Account Settings",
@@ -631,7 +654,15 @@
       "isOrganic": "Certified Organic Harvest",
       "description": "Batch Description & Storage",
       "photos": "Produce Photos",
-      "submit": "Publish Produce Batch"
+      "submit": "Publish Produce Batch",
+      "noImages": "No images uploaded yet (JPEG, PNG, WebP up to 5 MB).",
+      "noPendingPhotos": "No photos selected. Attach photos now or add them later.",
+      "photosEditHint": "Manage photos for your active produce listing",
+      "photosNewHint": "Attach photos (JPEG, PNG, WebP up to 5 MB)",
+      "selectPhoto": "Select Photo",
+      "step1": "1. Produce & Pricing",
+      "step2": "2. Origin & Photos",
+      "uploadImage": "Upload Image"
     },
     "farm": {
       "titleNew": "Register New Farm",
@@ -645,7 +676,9 @@
       "pincode": "PIN Code",
       "soilType": "Soil Type",
       "waterSource": "Primary Water / Irrigation Source",
-      "submit": "Save Farm Record"
+      "submit": "Save Farm Record",
+      "sectionCoords": "GPS Coordinates (Optional)",
+      "sectionIdentity": "Farm Plot Details"
     },
     "checkout": {
       "title": "Consignment Checkout & Settlement",
@@ -712,7 +745,8 @@
       "markAllRead": "Mark all read",
       "loading": "Loading notifications...",
       "empty": "No notifications yet",
-      "emptyDesc": "Updates on offers, orders, deliveries, and messages will show here."
+      "emptyDesc": "Updates on offers, orders, deliveries, and messages will show here.",
+      "markRead": "Mark as read"
     }
   },
   "landing": {
@@ -764,7 +798,16 @@
     "buyerBandDesc": "Source directly from certified farms across India. Compare mandi pricing, negotiate bulk lots, and track live carrier dispatches.",
     "buyerBandPt1": "Transparent grade certificates and harvest dates",
     "buyerBandPt2": "Standardized trade agreements and waybill documentation",
-    "buyerBandCta": "Browse Available Lots"
+    "buyerBandCta": "Browse Available Lots",
+    "directTradeReady": "Direct Farm-Gate Trading",
+    "directTradeSub": "Browse open harvests across Indian districts, submit offers, and settle securely.",
+    "liveBadgeHonest": "DIRECT FARM-TO-BUYER MANDI EXCHANGE • ZERO BROKERAGE",
+    "statActiveLots": "Active Harvest Lots",
+    "statActiveLotsSub": "Live produce on exchange",
+    "statLanguages": "Indian Languages",
+    "statLanguagesSub": "Regional farmer accessibility",
+    "statSectors": "Commodity Sectors",
+    "statSectorsSub": "Grains, pulses, spices & fresh crops"
   },
   "farmerDash": {
     "badge": "Farmer Trade Station • Active Mandi Rates",
@@ -807,7 +850,10 @@
     "colDate": "Date",
     "colAction": "Action",
     "trackDispatch": "Track Dispatch →",
-    "wholesaleBuyer": "Wholesale Buyer"
+    "wholesaleBuyer": "Wholesale Buyer",
+    "noChartDataDesc": "Your settlement chart updates automatically as buyers accept terms and confirm crop orders.",
+    "noChartDataTitle": "No order settlement history yet",
+    "ordersCountBadge": "{{count}} Orders"
   },
   "buyerDash": {
     "badge": "Wholesale Buyer Procurement Desk",

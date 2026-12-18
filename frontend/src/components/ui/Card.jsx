@@ -11,7 +11,7 @@ export function Card({ as: Tag = 'div', interactive = false, glass = false, clas
       {...props}
       className={[
         glass ? 'glass-panel' : 'bg-surface',
-        'border border-line rounded-2xl shadow-card',
+        'border border-line rounded-xl shadow-card',
         interactive && 'card-lift cursor-pointer',
         className,
       ]
@@ -46,7 +46,7 @@ export function CardFooter({ className = '', children, ...props }) {
   return (
     <div
       {...props}
-      className={['px-6 py-4 border-t border-line bg-surface-muted/40 rounded-b-2xl flex items-center justify-between gap-4', className]
+      className={['px-5 py-4 border-t border-line bg-surface-muted/40 rounded-b-xl flex items-center justify-between gap-4', className]
         .filter(Boolean)
         .join(' ')}
     >

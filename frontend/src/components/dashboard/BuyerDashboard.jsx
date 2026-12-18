@@ -2,18 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ShoppingBag, Store, Handshake, Truck, TrendingUp, Package,
-  MapPin, CheckCircle2, Clock, ChevronRight, DollarSign, Sprout, ArrowRight
+  Store, Handshake, Truck, CheckCircle2, ChevronRight, DollarSign, ArrowRight
 } from 'lucide-react';
-import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid
-} from 'recharts';
-import { Card, CardHeader, CardBody, StatCard, Badge, StatusBadge, Button, ButtonLink } from '../ui';
+import { Card, CardHeader, CardBody, StatCard, StatusBadge, ButtonLink } from '../ui';
+import ProduceCard from '../ProduceCard';
 import {
   fetchMyOffersApi, fetchMyOrdersApi, fetchCropListingsApi
 } from '../../services/api';
-import { formatCurrency, formatNumber, formatDate, translateCategory } from '../../utils/formatters';
-import { getCropImageUrl, handleImageFallback } from '../../utils/cropImages';
+import { formatCurrency, formatNumber } from '../../utils/formatters';
+import { DEFAULT_FARM_HERO_IMAGE } from '../../utils/cropImages';
 
 export default function BuyerDashboard({ user }) {
   const { t, i18n } = useTranslation();
@@ -56,31 +53,25 @@ export default function BuyerDashboard({ user }) {
   const acceptedOffers = offers.filter((o) => o.status === 'ACCEPTED');
   const inTransitOrders = orders.filter((o) => ['CONFIRMED', 'SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(o.status));
 
-  // Monthly procurement chart
-  const procurementData = [
-    { month: 'Jun', amount: 15000 },
-    { month: 'Jul', amount: 35000 },
-    { month: 'Aug', amount: 52000 },
-    { month: 'Sep', amount: 80000 },
-    { month: 'Oct', amount: 110000 },
-    { month: 'Nov', amount: Math.max(145000, Math.round(totalSpent)) },
-  ];
-
   return (
-    <div className="space-y-8 fade-in">
+    <div className="space-y-7 fade-in">
       {/* Executive Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950 text-white p-7 sm:p-9 shadow-xl border border-brand-700/50">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-lime-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-xl bg-brand-900 text-white p-6 sm:p-8 border border-brand-800 shadow-card">
+        <div
+          className="absolute inset-0 bg-center bg-cover opacity-15"
+          style={{ backgroundImage: `url('${DEFAULT_FARM_HERO_IMAGE}')` }}
+          aria-hidden="true"
+        />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/20 border border-lime-400/30 text-lime-300 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-lime-400" />
               {t('buyerDash.badge', 'Wholesale Buyer Procurement Desk')}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-heading">
               {t('home.welcomeBack', { name: user?.name?.split(' ')[0] || 'Buyer' })}
             </h1>
-            <p className="text-brand-100/80 text-sm sm:text-base leading-relaxed">
+            <p className="text-brand-100/90 text-sm sm:text-base leading-relaxed">
               {t('buyerDash.subtitle', 'Source verified harvests directly from farmers with zero broker fees, protected escrow payments, and live carrier tracking.')}
             </p>
           </div>
@@ -90,7 +81,7 @@ export default function BuyerDashboard({ user }) {
               to="/marketplace"
               variant="lime"
               size="lg"
-              icon={<Store className="w-5 h-5" />}
+              icon={<Store className="w-4.5 h-4.5" />}
               className="w-full sm:w-auto justify-center"
             >
               {t('buyerDash.browseBtn', 'Browse Marketplace')}
@@ -99,8 +90,8 @@ export default function BuyerDashboard({ user }) {
               to="/orders"
               variant="secondary"
               size="lg"
-              icon={<Truck className="w-5 h-5 text-brand-700" />}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md w-full sm:w-auto justify-center"
+              icon={<Truck className="w-4.5 h-4.5 text-lime-400" />}
+              className="bg-white/12 hover:bg-white/20 text-white border-white/25 backdrop-blur-xs w-full sm:w-auto justify-center"
             >
               {t('buyerDash.trackBtn', 'Track Deliveries')}
             </ButtonLink>
@@ -109,44 +100,43 @@ export default function BuyerDashboard({ user }) {
       </div>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label={t('buyerDash.totalSpend', 'Total Procurement Spend')}
-          value={formatCurrency(totalSpent, lng)}
-          icon={<DollarSign className="text-emerald-700 dark:text-emerald-400" />}
+          value={loading ? '—' : formatCurrency(totalSpent, lng)}
+          icon={<DollarSign className="text-brand-700 dark:text-lime-400" />}
           tone="brand"
-          trend={{ value: t('buyerDash.escrowBadge', 'Escrow Protected'), positive: true }}
-          hint={t('buyerDash.settledHint', 'Total settled orders')}
+          hint={t('buyerDash.settledHint', 'Total recorded order value')}
         />
         <StatCard
           label={t('buyerDash.activeBids', 'Active Bids & Negotiations')}
-          value={formatNumber(activeOffers.length, lng)}
-          icon={<Handshake className="text-amber-700 dark:text-amber-400" />}
+          value={loading ? '—' : formatNumber(activeOffers.length, lng)}
+          icon={<Handshake className="text-warning" />}
           tone="warning"
-          trend={{ value: t('buyerDash.acceptedBadge', { count: acceptedOffers.length, defaultValue: `${acceptedOffers.length} Accepted` }), positive: true }}
+          trend={!loading && acceptedOffers.length > 0 ? { value: t('buyerDash.acceptedBadge', { count: acceptedOffers.length, defaultValue: `${acceptedOffers.length} Accepted` }), positive: true } : undefined}
           hint={t('buyerDash.offersPlacedHint', 'Offers placed on crops')}
         />
         <StatCard
           label={t('buyerDash.inTransit', 'Consignments in Transit')}
-          value={formatNumber(inTransitOrders.length, lng)}
-          icon={<Truck className="text-blue-700 dark:text-blue-400" />}
+          value={loading ? '—' : formatNumber(inTransitOrders.length, lng)}
+          icon={<Truck className="text-info" />}
           tone="info"
           hint={t('buyerDash.inTransitHint', 'Carrier dispatch active')}
         />
         <StatCard
           label={t('buyerDash.delivered', 'Delivered Orders')}
-          value={formatNumber(orders.filter((o) => o.status === 'DELIVERED').length, lng)}
+          value={loading ? '—' : formatNumber(orders.filter((o) => o.status === 'DELIVERED').length, lng)}
           icon={<CheckCircle2 className="text-lime-700 dark:text-lime-400" />}
           tone="lime"
           hint={t('buyerDash.deliveredHint', 'Verified delivery receipt')}
         />
       </div>
 
-      {/* Accepted Offer Action Banner if any accepted offers are waiting for checkout */}
+      {/* Accepted Offer Action Banner */}
       {acceptedOffers.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-lime-500/15 via-emerald-500/10 to-transparent border border-lime-500/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-xl bg-lime-50 dark:bg-lime-950/35 border border-lime-300/70 dark:border-lime-700/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-lime-500 text-brand-950 flex items-center justify-center font-bold shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-lime-500 text-brand-950 flex items-center justify-center font-bold shrink-0">
               <Handshake className="w-5 h-5" />
             </div>
             <div>
@@ -288,48 +278,9 @@ export default function BuyerDashboard({ user }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featuredCrops.map((crop) => {
-              const primaryImage = crop.productImages?.[0]?.imageUrl;
-              const displayImg = getCropImageUrl(crop.cropName, crop.category?.name, primaryImage);
-              return (
-                <Link
-                  key={crop.id}
-                  to={`/crops/${crop.id}`}
-                  className="group bg-surface border border-line rounded-2xl overflow-hidden hover:shadow-card-hover transition-all card-lift flex flex-col"
-                >
-                  <div className="relative aspect-[4/3] bg-surface-muted overflow-hidden">
-                    <img
-                      src={displayImg}
-                      alt={crop.cropName}
-                      onError={(e) => handleImageFallback(e, crop.cropName, crop.category?.name)}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <span className="absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface/90 text-ink backdrop-blur-sm border border-line/40">
-                      {translateCategory(crop.category?.name, t)}
-                    </span>
-                  </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-bold text-sm text-ink group-hover:text-brand-800 transition-colors line-clamp-1">
-                        {crop.cropName}
-                      </h3>
-                      <p className="text-xs text-ink-muted mt-0.5 line-clamp-1">
-                        {crop.location || 'India'}
-                      </p>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-line flex items-center justify-between">
-                      <span className="font-bold text-base text-brand-800 dark:text-lime-400">
-                        {formatCurrency(crop.pricePerUnit, lng)}
-                        <span className="text-xs font-normal text-ink-subtle">/{crop.unit}</span>
-                      </span>
-                      <span className="text-[11px] font-medium text-ink-subtle">
-                        {formatNumber(crop.quantity, lng)} {crop.unit}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+            {featuredCrops.map((crop) => (
+              <ProduceCard key={crop.id} item={crop} compact />
+            ))}
           </div>
         </div>
       )}

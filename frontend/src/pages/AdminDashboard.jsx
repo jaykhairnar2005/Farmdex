@@ -1160,8 +1160,8 @@ export default function AdminDashboard() {
                     </div>
 
                     {comp.adminResponse && (
-                      <div className="p-3.5 rounded-lg bg-brand-50 border border-brand-200 text-xs">
-                        <span className="text-brand-800 font-bold block mb-1">{t('admin.officialResponse', 'Official Resolution Response:')}</span>
+                      <div className="p-3.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-xs">
+                        <span className="text-brand-800 dark:text-lime-400 font-bold block mb-1">{t('admin.officialResponse', 'Official Resolution Response:')}</span>
                         <p className="text-ink leading-relaxed">{comp.adminResponse}</p>
                       </div>
                     )}
@@ -1190,7 +1190,7 @@ export default function AdminDashboard() {
           <div className="p-4 sm:p-5 rounded-xl bg-surface border border-line shadow-card space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-ink text-sm flex items-center gap-2">
-                <FileText className="w-4 h-4 text-brand-800" /> {t('admin.auditTitle', 'Platform Security & Audit Trail')}
+                <FileText className="w-4 h-4 text-brand-800 dark:text-lime-400" /> {t('admin.auditTitle', 'Platform Security & Audit Trail')}
               </h3>
               <span className="text-ink-subtle font-mono text-[11px]">{t('admin.immutableLedger', 'Immutable Ledger')}</span>
             </div>
@@ -1215,7 +1215,7 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-2.5 text-ink font-bold">{log.adminEmail}</td>
                       <td className="py-2.5">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-50 text-brand-800 border border-brand-200">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-800 dark:text-lime-400 border border-brand-200 dark:border-brand-800">
                           {log.action}
                         </span>
                       </td>

@@ -24,7 +24,7 @@ export function Badge({ colour = 'default', size = 'md', dot = false, icon, chil
   return (
     <span
       className={[
-        'inline-flex items-center gap-1.5 font-medium rounded-full border whitespace-nowrap shadow-[0_1px_2px_rgba(0,0,0,0.02)]',
+        'inline-flex items-center gap-1.5 font-medium rounded-full border whitespace-nowrap',
         padding,
         colourMap[colour] ?? colourMap.default,
         className,
@@ -32,7 +32,7 @@ export function Badge({ colour = 'default', size = 'md', dot = false, icon, chil
         .filter(Boolean)
         .join(' ')}
     >
-      {dot && <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0 animate-pulse" />}
+      {dot && <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />}
       {icon && <span className="shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5">{icon}</span>}
       {children}
     </span>
